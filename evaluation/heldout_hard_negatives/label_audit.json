@@ -1,0 +1,1442 @@
+{
+  "audit_metadata": {
+    "agreement_claimed": false,
+    "independent_human_reviewer_available": false,
+    "original_labels_modified": false,
+    "protocol": "Passage content and question meaning were reviewed before inspecting retrieval rankings; rankings are included only as a separate comparison.",
+    "status": "structured_audit_for_human_review"
+  },
+  "datasets": {
+    "heldout": {
+      "documents": "evaluation/heldout/documents",
+      "question_count": 38,
+      "questions": "evaluation/heldout/questions.jsonl"
+    },
+    "heldout_hard_negatives": {
+      "documents": [
+        "evaluation/heldout/documents",
+        "evaluation/heldout_hard_negatives/documents"
+      ],
+      "question_count": 19,
+      "questions": "evaluation/heldout_hard_negatives/questions.jsonl"
+    }
+  },
+  "distractor_audits": {
+    "hn08": [
+      {
+        "decision": "topically_related_non_answering",
+        "passage_id": "2371db85ad15151b:0",
+        "rationale": "Deployment readiness and worker health are operationally related, but this passage does not state the oldest-pending-job threshold."
+      },
+      {
+        "decision": "topically_related_non_answering",
+        "passage_id": "5fbecd84262c2241:0",
+        "rationale": "This passage discusses a different latency alert and recovery operations, not the oldest pending job threshold."
+      },
+      {
+        "decision": "topically_related_non_answering",
+        "passage_id": "767c7a4e289a22e5:0",
+        "rationale": "This passage discusses worker failures and retries, but not the observability threshold for oldest pending jobs."
+      }
+    ],
+    "hn13": [
+      {
+        "decision": "topically_related_non_answering",
+        "passage_id": "767c7a4e289a22e5:0",
+        "rationale": "This passage discusses worker retry/model-unavailable behavior, but not passage-hash or model-revision cache invalidation."
+      },
+      {
+        "decision": "topically_related_non_answering",
+        "passage_id": "c546a7afcea3491a:0",
+        "rationale": "This passage discusses document versions and derived embeddings, but does not specify which cache identity changes force recomputation."
+      }
+    ]
+  },
+  "question_audits": [
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "deployment.md",
+          "passage_id": "2371db85ad15151b:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "What must pass before a rolling deployment is considered ready?",
+      "question_id": "h01",
+      "question_type": "unspecified",
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "deployment.md",
+          "passage_id": "2371db85ad15151b:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "How long may the ingestion worker wait between its final retry and the first retry?",
+      "question_id": "h02",
+      "question_type": "unspecified",
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "security.md",
+          "passage_id": "f32a397d2e56e3c9:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "Which events are retained in the security audit trail?",
+      "question_id": "h03",
+      "question_type": "unspecified",
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "security.md",
+          "passage_id": "f32a397d2e56e3c9:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "Can text returned by search authorize an external tool call?",
+      "question_id": "h04",
+      "question_type": "unspecified",
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "retrieval.md",
+          "passage_id": "645f6f3d9d4f9326:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "Why are identifiers such as RAG-42 retained by lexical indexing?",
+      "question_id": "h05",
+      "question_type": "unspecified",
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "retrieval.md",
+          "passage_id": "645f6f3d9d4f9326:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "When is the semantic document index rebuilt?",
+      "question_id": "h06",
+      "question_type": "unspecified",
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "operations.md",
+          "passage_id": "5fbecd84262c2241:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "What two operational measurements determine the query latency alert?",
+      "question_id": "h07",
+      "question_type": "unspecified",
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "operations.md",
+          "passage_id": "5fbecd84262c2241:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "What are the data-loss and restoration targets for recovery?",
+      "question_id": "h08",
+      "question_type": "unspecified",
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "data-model.md",
+          "passage_id": "c546a7afcea3491a:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "What remains after a document's content is deleted?",
+      "question_id": "h09",
+      "question_type": "unspecified",
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "data-model.md",
+          "passage_id": "c546a7afcea3491a:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "How does replacing a source file affect provenance?",
+      "question_id": "h10",
+      "question_type": "unspecified",
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "data-model.md",
+          "passage_id": "c546a7afcea3491a:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "Which values identify a passage's location within its source?",
+      "question_id": "h11",
+      "question_type": "unspecified",
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "testing.md",
+          "passage_id": "9dc17bb07b764bdb:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "What does the fake encoder test prove about repeated indexing?",
+      "question_id": "h12",
+      "question_type": "unspecified",
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "testing.md",
+          "passage_id": "9dc17bb07b764bdb:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "Which benchmark cases have manually reviewed passage labels?",
+      "question_id": "h13",
+      "question_type": "unspecified",
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "operations.md",
+          "passage_id": "5fbecd84262c2241:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "What happens to new uploads if queue consumers are paused?",
+      "question_id": "h14",
+      "question_type": "unspecified",
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "deployment.md",
+          "passage_id": "2371db85ad15151b:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "Which database engine is used for production metadata?",
+      "question_id": "h15",
+      "question_type": "unspecified",
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "deployment.md",
+          "passage_id": "2371db85ad15151b:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "What storage systems hold metadata and original uploaded files?",
+      "question_id": "h16",
+      "question_type": "unspecified",
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "deployment.md",
+          "passage_id": "2371db85ad15151b:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        },
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "security.md",
+          "passage_id": "f32a397d2e56e3c9:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "Which safeguards cover both stored uploads and their access?",
+      "question_id": "h19",
+      "question_type": "unspecified",
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": false,
+      "dataset": "heldout",
+      "labeled_passages": [],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "Which cloud vendor supplies the object store?",
+      "question_id": "h17",
+      "question_type": "unspecified",
+      "recommended_corrections": [],
+      "review_decision": "potentially_unanswerable_supported",
+      "review_notes": "The corpus names an object store or managed PostgreSQL but does not name a cloud vendor."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": false,
+      "dataset": "heldout",
+      "labeled_passages": [],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "What is the exact percentage reduction in retrieval cost after semantic indexing?",
+      "question_id": "h18",
+      "question_type": "unspecified",
+      "recommended_corrections": [],
+      "review_decision": "potentially_unanswerable_supported",
+      "review_notes": "The corpus contains no stated percentage guaranteeing semantic-candidate relevance or retrieval-cost reduction."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "api_limits.md",
+          "passage_id": "cbee4407be28431d:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "What is the maximum number of candidates retained before evidence formatting?",
+      "question_id": "hn01",
+      "question_type": "exact_configuration",
+      "ranking_review": {
+        "classification_before_audit": {
+          "basis": "Semantic first-relevant rank is not worse than the BM25 rank in the top five.",
+          "category": "none",
+          "status": "observed"
+        },
+        "semantic_failure_observed": false,
+        "semantic_top_nonrelevant_passages": [
+          {
+            "passage_id": "e48a188d931aeaf0:0",
+            "rank": 2,
+            "score": 0.37063120081471773
+          },
+          {
+            "passage_id": "c546a7afcea3491a:0",
+            "rank": 3,
+            "score": 0.2814060782517082
+          },
+          {
+            "passage_id": "5fbecd84262c2241:0",
+            "rank": 4,
+            "score": 0.25440170021700065
+          },
+          {
+            "passage_id": "645f6f3d9d4f9326:0",
+            "rank": 5,
+            "score": 0.2498938394811381
+          }
+        ]
+      },
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "api_limits.md",
+          "passage_id": "cbee4407be28431d:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "Which deadline causes the gateway to return HTTP 504 for a query?",
+      "question_id": "hn02",
+      "question_type": "exact_configuration",
+      "ranking_review": {
+        "classification_before_audit": {
+          "basis": "Semantic first-relevant rank is not worse than the BM25 rank in the top five.",
+          "category": "none",
+          "status": "observed"
+        },
+        "semantic_failure_observed": false,
+        "semantic_top_nonrelevant_passages": [
+          {
+            "passage_id": "9105ac7959ecba90:0",
+            "rank": 2,
+            "score": 0.2837092968036435
+          },
+          {
+            "passage_id": "645f6f3d9d4f9326:0",
+            "rank": 3,
+            "score": 0.2647132749907904
+          },
+          {
+            "passage_id": "5fbecd84262c2241:0",
+            "rank": 4,
+            "score": 0.24702344678749477
+          },
+          {
+            "passage_id": "0dc907ce3879e3c1:0",
+            "rank": 5,
+            "score": 0.21793508748083806
+          }
+        ]
+      },
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "worker_failures.md",
+          "passage_id": "767c7a4e289a22e5:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "What happens after an extraction job has failed four times?",
+      "question_id": "hn03",
+      "question_type": "failure_condition",
+      "ranking_review": {
+        "classification_before_audit": {
+          "basis": "Semantic first-relevant rank is not worse than the BM25 rank in the top five.",
+          "category": "none",
+          "status": "observed"
+        },
+        "semantic_failure_observed": false,
+        "semantic_top_nonrelevant_passages": [
+          {
+            "passage_id": "2371db85ad15151b:0",
+            "rank": 2,
+            "score": 0.4609659578120105
+          },
+          {
+            "passage_id": "5fbecd84262c2241:0",
+            "rank": 3,
+            "score": 0.40512003462929885
+          },
+          {
+            "passage_id": "0dc907ce3879e3c1:0",
+            "rank": 4,
+            "score": 0.3429192444843307
+          },
+          {
+            "passage_id": "c546a7afcea3491a:0",
+            "rank": 5,
+            "score": 0.23407270640760214
+          }
+        ]
+      },
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "worker_failures.md",
+          "passage_id": "767c7a4e289a22e5:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "Which object-store failure is retried rather than treated as terminal?",
+      "question_id": "hn04",
+      "question_type": "failure_condition",
+      "ranking_review": {
+        "classification_before_audit": {
+          "basis": "Semantic first-relevant rank is not worse than the BM25 rank in the top five.",
+          "category": "none",
+          "status": "observed"
+        },
+        "semantic_failure_observed": false,
+        "semantic_top_nonrelevant_passages": [
+          {
+            "passage_id": "2371db85ad15151b:0",
+            "rank": 2,
+            "score": 0.34684033875171877
+          },
+          {
+            "passage_id": "0dc907ce3879e3c1:0",
+            "rank": 3,
+            "score": 0.31892039690101925
+          },
+          {
+            "passage_id": "5fbecd84262c2241:0",
+            "rank": 4,
+            "score": 0.27168282985402553
+          },
+          {
+            "passage_id": "c546a7afcea3491a:0",
+            "rank": 5,
+            "score": 0.2346754346406751
+          }
+        ]
+      },
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "worker_failures.md",
+          "passage_id": "767c7a4e289a22e5:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "Who owns retry state and dead-letter placement?",
+      "question_id": "hn05",
+      "question_type": "component_responsibility",
+      "ranking_review": {
+        "classification_before_audit": {
+          "basis": "Semantic first-relevant rank is not worse than the BM25 rank in the top five.",
+          "category": "none",
+          "status": "observed"
+        },
+        "semantic_failure_observed": false,
+        "semantic_top_nonrelevant_passages": [
+          {
+            "passage_id": "2371db85ad15151b:0",
+            "rank": 2,
+            "score": 0.28889812066655207
+          },
+          {
+            "passage_id": "5fbecd84262c2241:0",
+            "rank": 3,
+            "score": 0.2149063816775935
+          },
+          {
+            "passage_id": "9105ac7959ecba90:0",
+            "rank": 4,
+            "score": 0.20388123973797406
+          },
+          {
+            "passage_id": "0dc907ce3879e3c1:0",
+            "rank": 5,
+            "score": 0.20177608603161773
+          }
+        ]
+      },
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "observability.md",
+          "passage_id": "9105ac7959ecba90:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "What information is deliberately excluded from ordinary query metric labels?",
+      "question_id": "hn06",
+      "question_type": "privacy_detail",
+      "ranking_review": {
+        "classification_before_audit": {
+          "basis": "Semantic first-relevant rank is not worse than the BM25 rank in the top five.",
+          "category": "none",
+          "status": "observed"
+        },
+        "semantic_failure_observed": false,
+        "semantic_top_nonrelevant_passages": [
+          {
+            "passage_id": "e48a188d931aeaf0:0",
+            "rank": 2,
+            "score": 0.4109484561352897
+          },
+          {
+            "passage_id": "645f6f3d9d4f9326:0",
+            "rank": 3,
+            "score": 0.39917691149676243
+          },
+          {
+            "passage_id": "cbee4407be28431d:0",
+            "rank": 4,
+            "score": 0.3398150866461817
+          },
+          {
+            "passage_id": "9dc17bb07b764bdb:0",
+            "rank": 5,
+            "score": 0.2768903095739379
+          }
+        ]
+      },
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "observability.md",
+          "passage_id": "9105ac7959ecba90:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "What monthly successful-response objective applies to the query service?",
+      "question_id": "hn07",
+      "question_type": "exact_slo",
+      "ranking_review": {
+        "classification_before_audit": {
+          "basis": "Semantic first-relevant rank is not worse than the BM25 rank in the top five.",
+          "category": "none",
+          "status": "observed"
+        },
+        "semantic_failure_observed": false,
+        "semantic_top_nonrelevant_passages": [
+          {
+            "passage_id": "cbee4407be28431d:0",
+            "rank": 2,
+            "score": 0.3720063798561126
+          },
+          {
+            "passage_id": "5fbecd84262c2241:0",
+            "rank": 3,
+            "score": 0.3617128907517978
+          },
+          {
+            "passage_id": "645f6f3d9d4f9326:0",
+            "rank": 4,
+            "score": 0.32419954093416486
+          },
+          {
+            "passage_id": "e48a188d931aeaf0:0",
+            "rank": 5,
+            "score": 0.2882953396216155
+          }
+        ]
+      },
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "observability.md",
+          "passage_id": "9105ac7959ecba90:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "When does the oldest-pending-job alert fire?",
+      "question_id": "hn08",
+      "question_type": "exact_threshold",
+      "ranking_review": {
+        "classification_before_audit": {
+          "basis": "A non-relevant passage is ranked above a relevant passage by semantic similarity; the category is a diagnostic hypothesis, not a label change.",
+          "category": "broad topical similarity",
+          "status": "hypothesis"
+        },
+        "semantic_failure_observed": true,
+        "semantic_top_nonrelevant_passages": [
+          {
+            "passage_id": "2371db85ad15151b:0",
+            "rank": 1,
+            "score": 0.40162871947916834
+          },
+          {
+            "passage_id": "5fbecd84262c2241:0",
+            "rank": 3,
+            "score": 0.3766509585096522
+          },
+          {
+            "passage_id": "767c7a4e289a22e5:0",
+            "rank": 4,
+            "score": 0.30785405367857327
+          },
+          {
+            "passage_id": "0dc907ce3879e3c1:0",
+            "rank": 5,
+            "score": 0.156509774867165
+          }
+        ]
+      },
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "schema_migrations.md",
+          "passage_id": "0dc907ce3879e3c1:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "How long does a migration command wait for the PostgreSQL advisory lock?",
+      "question_id": "hn09",
+      "question_type": "exact_configuration",
+      "ranking_review": {
+        "classification_before_audit": {
+          "basis": "Semantic first-relevant rank is not worse than the BM25 rank in the top five.",
+          "category": "none",
+          "status": "observed"
+        },
+        "semantic_failure_observed": false,
+        "semantic_top_nonrelevant_passages": [
+          {
+            "passage_id": "2371db85ad15151b:0",
+            "rank": 2,
+            "score": 0.397606111310303
+          },
+          {
+            "passage_id": "f32a397d2e56e3c9:0",
+            "rank": 3,
+            "score": 0.2524338086527541
+          },
+          {
+            "passage_id": "5fbecd84262c2241:0",
+            "rank": 4,
+            "score": 0.246138368541448
+          },
+          {
+            "passage_id": "cbee4407be28431d:0",
+            "rank": 5,
+            "score": 0.1702607572682429
+          }
+        ]
+      },
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "schema_migrations.md",
+          "passage_id": "0dc907ce3879e3c1:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "What does rollback do after a production migration has already been applied?",
+      "question_id": "hn10",
+      "question_type": "operational_semantics",
+      "ranking_review": {
+        "classification_before_audit": {
+          "basis": "Semantic first-relevant rank is not worse than the BM25 rank in the top five.",
+          "category": "none",
+          "status": "observed"
+        },
+        "semantic_failure_observed": false,
+        "semantic_top_nonrelevant_passages": [
+          {
+            "passage_id": "2371db85ad15151b:0",
+            "rank": 2,
+            "score": 0.34710403328326456
+          },
+          {
+            "passage_id": "c546a7afcea3491a:0",
+            "rank": 3,
+            "score": 0.23949593000562713
+          },
+          {
+            "passage_id": "767c7a4e289a22e5:0",
+            "rank": 4,
+            "score": 0.21299668145664483
+          },
+          {
+            "passage_id": "5fbecd84262c2241:0",
+            "rank": 5,
+            "score": 0.20725469351942197
+          }
+        ]
+      },
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "schema_migrations.md",
+          "passage_id": "0dc907ce3879e3c1:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        },
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "deployment.md",
+          "passage_id": "2371db85ad15151b:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "Which two gates must both pass before a release proceeds?",
+      "question_id": "hn11",
+      "question_type": "multi_document_evidence",
+      "ranking_review": {
+        "classification_before_audit": {
+          "basis": "Semantic first-relevant rank is not worse than the BM25 rank in the top five.",
+          "category": "none",
+          "status": "observed"
+        },
+        "semantic_failure_observed": false,
+        "semantic_top_nonrelevant_passages": [
+          {
+            "passage_id": "f32a397d2e56e3c9:0",
+            "rank": 2,
+            "score": 0.24897419865369555
+          },
+          {
+            "passage_id": "c546a7afcea3491a:0",
+            "rank": 3,
+            "score": 0.12336928235054093
+          },
+          {
+            "passage_id": "9dc17bb07b764bdb:0",
+            "rank": 4,
+            "score": 0.11399546613403519
+          }
+        ]
+      },
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "retrieval_safety.md",
+          "passage_id": "e48a188d931aeaf0:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "What prevents a passage from another collection being cited despite a high similarity score?",
+      "question_id": "hn12",
+      "question_type": "safety_boundary",
+      "ranking_review": {
+        "classification_before_audit": {
+          "basis": "Semantic first-relevant rank is not worse than the BM25 rank in the top five.",
+          "category": "none",
+          "status": "observed"
+        },
+        "semantic_failure_observed": false,
+        "semantic_top_nonrelevant_passages": [
+          {
+            "passage_id": "c546a7afcea3491a:0",
+            "rank": 2,
+            "score": 0.5024338975578326
+          },
+          {
+            "passage_id": "645f6f3d9d4f9326:0",
+            "rank": 3,
+            "score": 0.39976282073546887
+          },
+          {
+            "passage_id": "cbee4407be28431d:0",
+            "rank": 4,
+            "score": 0.3252155940577527
+          },
+          {
+            "passage_id": "5fbecd84262c2241:0",
+            "rank": 5,
+            "score": 0.21148572362134557
+          }
+        ]
+      },
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "retrieval_safety.md",
+          "passage_id": "e48a188d931aeaf0:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "Which cache changes force a document vector to be recomputed?",
+      "question_id": "hn13",
+      "question_type": "cache_invalidation",
+      "ranking_review": {
+        "classification_before_audit": {
+          "basis": "A non-relevant passage is ranked above a relevant passage by semantic similarity; the category is a diagnostic hypothesis, not a label change.",
+          "category": "broad topical similarity",
+          "status": "hypothesis"
+        },
+        "semantic_failure_observed": true,
+        "semantic_top_nonrelevant_passages": [
+          {
+            "passage_id": "767c7a4e289a22e5:0",
+            "rank": 1,
+            "score": 0.3440737055705961
+          },
+          {
+            "passage_id": "c546a7afcea3491a:0",
+            "rank": 2,
+            "score": 0.34093046558791507
+          },
+          {
+            "passage_id": "645f6f3d9d4f9326:0",
+            "rank": 4,
+            "score": 0.18936258668150896
+          },
+          {
+            "passage_id": "2371db85ad15151b:0",
+            "rank": 5,
+            "score": 0.18863583173039425
+          }
+        ]
+      },
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "retrieval_safety.md",
+          "passage_id": "e48a188d931aeaf0:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "Are query vectors stored in the document embedding cache?",
+      "question_id": "hn14",
+      "question_type": "boundary_fact",
+      "ranking_review": {
+        "classification_before_audit": {
+          "basis": "Semantic first-relevant rank is not worse than the BM25 rank in the top five.",
+          "category": "none",
+          "status": "observed"
+        },
+        "semantic_failure_observed": false,
+        "semantic_top_nonrelevant_passages": [
+          {
+            "passage_id": "c546a7afcea3491a:0",
+            "rank": 2,
+            "score": 0.36714510502184217
+          },
+          {
+            "passage_id": "645f6f3d9d4f9326:0",
+            "rank": 3,
+            "score": 0.34183682483435734
+          },
+          {
+            "passage_id": "767c7a4e289a22e5:0",
+            "rank": 4,
+            "score": 0.3325183928830049
+          },
+          {
+            "passage_id": "9105ac7959ecba90:0",
+            "rank": 5,
+            "score": 0.2875232557872132
+          }
+        ]
+      },
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "observability.md",
+          "passage_id": "9105ac7959ecba90:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "What exact query latency threshold and window trigger the retrieval alert?",
+      "question_id": "hn15",
+      "question_type": "cross_document_distractor",
+      "ranking_review": {
+        "classification_before_audit": {
+          "basis": "Semantic first-relevant rank is not worse than the BM25 rank in the top five.",
+          "category": "none",
+          "status": "observed"
+        },
+        "semantic_failure_observed": false,
+        "semantic_top_nonrelevant_passages": [
+          {
+            "passage_id": "5fbecd84262c2241:0",
+            "rank": 2,
+            "score": 0.5502867763690602
+          },
+          {
+            "passage_id": "cbee4407be28431d:0",
+            "rank": 3,
+            "score": 0.42945848814656945
+          },
+          {
+            "passage_id": "e48a188d931aeaf0:0",
+            "rank": 4,
+            "score": 0.4130269598798942
+          },
+          {
+            "passage_id": "645f6f3d9d4f9326:0",
+            "rank": 5,
+            "score": 0.3984371847268322
+          }
+        ]
+      },
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "worker_failures.md",
+          "passage_id": "767c7a4e289a22e5:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "Which component reports document status without performing extraction retries?",
+      "question_id": "hn16",
+      "question_type": "component_responsibility",
+      "ranking_review": {
+        "classification_before_audit": {
+          "basis": "Semantic first-relevant rank is not worse than the BM25 rank in the top five.",
+          "category": "none",
+          "status": "observed"
+        },
+        "semantic_failure_observed": false,
+        "semantic_top_nonrelevant_passages": [
+          {
+            "passage_id": "c546a7afcea3491a:0",
+            "rank": 2,
+            "score": 0.4016613931851058
+          },
+          {
+            "passage_id": "9105ac7959ecba90:0",
+            "rank": 3,
+            "score": 0.3675973764177081
+          },
+          {
+            "passage_id": "e48a188d931aeaf0:0",
+            "rank": 4,
+            "score": 0.33946416061418905
+          },
+          {
+            "passage_id": "2371db85ad15151b:0",
+            "rank": 5,
+            "score": 0.33425723412391145
+          }
+        ]
+      },
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": false,
+      "dataset": "heldout",
+      "labeled_passages": [],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "Which vendor provides the managed PostgreSQL service?",
+      "question_id": "hn17",
+      "question_type": "unanswerable",
+      "recommended_corrections": [],
+      "review_decision": "potentially_unanswerable_supported",
+      "review_notes": "The corpus names an object store or managed PostgreSQL but does not name a cloud vendor."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": false,
+      "dataset": "heldout",
+      "labeled_passages": [],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "What percentage of semantic candidates are guaranteed to be relevant?",
+      "question_id": "hn18",
+      "question_type": "unanswerable",
+      "recommended_corrections": [],
+      "review_decision": "potentially_unanswerable_supported",
+      "review_notes": "The corpus contains no stated percentage guaranteeing semantic-candidate relevance or retrieval-cost reduction."
+    },
+    {
+      "ambiguity_flags": [],
+      "answerable_label": true,
+      "dataset": "heldout",
+      "labeled_passages": [
+        {
+          "ambiguity_flag": false,
+          "decision": "clearly_relevant",
+          "document": "api_limits.md",
+          "passage_id": "cbee4407be28431d:0",
+          "rationale": "The passage directly states the fact, rule, threshold, responsibility, or evidence component asked for; topical overlap alone was not used as the basis.",
+          "recommended_correction": null
+        }
+      ],
+      "missing_relevant_passage_ids": [],
+      "potentially_answerable_despite_false_label": false,
+      "question": "Does the 45-second query deadline apply to document ingestion uploads?",
+      "question_id": "hn19",
+      "question_type": "contrastive_detail",
+      "ranking_review": {
+        "classification_before_audit": {
+          "basis": "Semantic first-relevant rank is not worse than the BM25 rank in the top five.",
+          "category": "none",
+          "status": "observed"
+        },
+        "semantic_failure_observed": false,
+        "semantic_top_nonrelevant_passages": [
+          {
+            "passage_id": "5fbecd84262c2241:0",
+            "rank": 2,
+            "score": 0.45243471113789907
+          },
+          {
+            "passage_id": "2371db85ad15151b:0",
+            "rank": 3,
+            "score": 0.4112571399150186
+          },
+          {
+            "passage_id": "9105ac7959ecba90:0",
+            "rank": 4,
+            "score": 0.4038919907681511
+          },
+          {
+            "passage_id": "e48a188d931aeaf0:0",
+            "rank": 5,
+            "score": 0.32831987721761613
+          }
+        ]
+      },
+      "recommended_corrections": [],
+      "review_decision": "answerable_labels_supported",
+      "review_notes": "No missing relevant passage or label ambiguity found in passage-first review."
+    }
+  ],
+  "summary": {
+    "ambiguous_question_count": 0,
+    "clearly_relevant_label_sets": 34,
+    "missing_relevant_passage_count": 0,
+    "potentially_answerable_false_negative_count": 0,
+    "potentially_unanswerable_supported": 4,
+    "question_count": 38,
+    "reviewed_failure_classifications": {
+      "hn08": {
+        "audit_assessment": "broad_topical_similarity_supported_as_hypothesis",
+        "not_proven": [
+          "semantic model cause",
+          "label error"
+        ],
+        "observed_fact": "Semantic first relevant rank is 2 while BM25 rank is 1; deployment, operations, and worker passages precede or accompany the gold observability passage."
+      },
+      "hn13": {
+        "audit_assessment": "broad_topical_similarity_supported_as_hypothesis",
+        "not_proven": [
+          "semantic model cause",
+          "label error"
+        ],
+        "observed_fact": "Semantic first relevant rank is 3 while BM25 rank is 1; worker and data-model passages precede the gold retrieval-safety passage."
+      }
+    }
+  }
+}

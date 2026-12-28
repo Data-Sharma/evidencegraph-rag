@@ -1,0 +1,108 @@
+from __future__ import annotations
+
+import importlib
+from collections.abc import Callable, Sequence
+from typing import Any
+
+from .config import EmbeddingConfig
+from .protocol import EmbeddingBatch, EmbeddingMetadata, Vector
+from .vectors import normalize_vector
+
+
+def _default_model_factory(
+    model_name: str,
+    device: str,
+    revision: str | None = None,
+) -> Any:
+    try:
+        module = importlib.import_module("sentence_transformers")
+    except ModuleNotFoundError as exc:
+        raise RuntimeError(
+            "Sentence Transformers is required for learned embeddings; "
+            "install the optional 'semantic' dependency"
+        ) from exc
+    kwargs: dict[str, str] = {"device": device}
+    if revision is not None:
+        kwargs["revision"] = revision
+    return module.SentenceTransformer(model_name, **kwargs)
+
+
+class SentenceTransformersEncoder:
+    """Lazy adapter for a Sentence Transformers model."""
+
+    def __init__(
+        self,
+        config: EmbeddingConfig | None = None,
+        model_factory: Callable[..., Any] | None = None,
+    ) -> None:
+        self.config = config or EmbeddingConfig()
+        self._model_factory = model_factory or _default_model_factory
+        self._model: Any | None = None
+        self._metadata: EmbeddingMetadata | None = None
+
+    @property
+    def metadata(self) -> EmbeddingMetadata:
+        self._ensure_model()
+        assert self._metadata is not None
+        return self._metadata
+
+    def encode_documents(self, texts: Sequence[str]) -> EmbeddingBatch:
+        if not texts:
+            return EmbeddingBatch((), self._configured_metadata())
+        vectors = self._encode(texts, batch_size=self.config.batch_size)
+        return EmbeddingBatch(tuple(vectors), self.metadata)
+
+    def encode_query(self, query: str) -> Vector:
+        vectors = self._encode([query], batch_size=1)
+        return vectors[0]
+
+    def _ensure_model(self) -> Any:
+        if self._model is None:
+            self._model = self._model_factory(
+                self.config.model_name,
+                device=self.config.device,
+                revision=self.config.revision,
+            )
+            dimension = self._model.get_sentence_embedding_dimension()
+            if dimension != self.config.expected_dimension:
+                raise ValueError(
+                    f"model embedding dimension {dimension} does not match "
+                    f"expected {self.config.expected_dimension}"
+                )
+            self._metadata = EmbeddingMetadata(
+                self.config.model_name,
+                dimension,
+                self.config.device,
+                self.config.revision,
+            )
+        return self._model
+
+    def _configured_metadata(self) -> EmbeddingMetadata:
+        return EmbeddingMetadata(
+            self.config.model_name,
+            self.config.expected_dimension,
+            self.config.device,
+            self.config.revision,
+        )
+
+    def _encode(self, texts: Sequence[str], batch_size: int) -> list[Vector]:
+        model = self._ensure_model()
+        encoded = model.encode(
+            list(texts),
+            batch_size=batch_size,
+            convert_to_numpy=True,
+            normalize_embeddings=False,
+            show_progress_bar=False,
+        )
+        rows = [encoded] if len(texts) == 1 and self._is_vector(encoded) else list(encoded)
+        if len(rows) != len(texts):
+            raise ValueError(f"model returned {len(rows)} vectors for {len(texts)} inputs")
+        return [normalize_vector(row, self.config.expected_dimension) for row in rows]
+
+    @staticmethod
+    def _is_vector(value: Any) -> bool:
+        try:
+            first = value[0]
+        except (IndexError, KeyError, TypeError):
+            return False
+        return not hasattr(first, "__iter__")
