@@ -1,0 +1,31 @@
+name: Bug report
+description: Report a reproducible defect in the local prototype
+body:
+  - type: markdown
+    attributes:
+      value: Do not include credentials, private documents, or personal data.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Include the observed behavior and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: Provide the smallest safe, reproducible example.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Python and operating system
+    validations:
+      required: true
+  - type: textarea
+    id: validation
+    attributes:
+      label: Logs or test results
+      description: Redact secrets and private document text.
