@@ -1,5 +1,6 @@
 import json
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -66,17 +67,20 @@ def test_corrupt_vectors_fail_as_cache_misses(tmp_path: Path):
     cache = EmbeddingCache(database)
     key = identity()
     cache.put(key, (0.1, 0.2, 0.3))
-    with sqlite3.connect(database) as db:
+    with closing(sqlite3.connect(database)) as db, db:
         db.execute(
             "UPDATE embedding_cache SET vector_json = ? WHERE cache_key = ?",
             (json.dumps([0.1, "bad", 0.3]), key.cache_key),
         )
     assert cache.get(key) is None
-    with sqlite3.connect(database) as db:
-        assert db.execute(
-            "SELECT COUNT(*) FROM embedding_cache WHERE cache_key = ?",
-            (key.cache_key,),
-        ).fetchone()[0] == 0
+    with closing(sqlite3.connect(database)) as db, db:
+        assert (
+            db.execute(
+                "SELECT COUNT(*) FROM embedding_cache WHERE cache_key = ?",
+                (key.cache_key,),
+            ).fetchone()[0]
+            == 0
+        )
 
 
 def test_invalidate_passage_and_clear(tmp_path: Path):
@@ -101,9 +105,14 @@ def test_empty_serialized_vector_fails_safely(tmp_path: Path):
     cache = EmbeddingCache(database)
     key = identity()
     cache.put(key, (0.1, 0.2, 0.3))
-    with sqlite3.connect(database) as db:
+    with closing(sqlite3.connect(database)) as db, db:
         db.execute(
             "UPDATE embedding_cache SET vector_json = ? WHERE cache_key = ?",
             ("[]", key.cache_key),
         )
     assert cache.get(key) is None
+
+
+def test_in_memory_cache_is_rejected_explicitly():
+    with pytest.raises(ValueError, match="':memory:' is unsupported"):
+        EmbeddingCache(Path(":memory:"))

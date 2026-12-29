@@ -18,6 +18,13 @@ def test_first_relevant_and_failure_classification_are_deterministic():
     assert result["status"] == "hypothesis"
 
 
+def test_missing_relevant_passage_is_an_observed_failure():
+    semantic = [{"passage_id": "distractor", "rank": 1, "score": 0.9}]
+    result = _classify(semantic, semantic, {"gold"})
+    assert result["category"] == "missing relevant passage"
+    assert result["status"] == "observed"
+
+
 def test_analysis_module_has_heldout_defaults():
     from evidencegraph.semantic_error_analysis import DEFAULT_CACHE, DEFAULT_DOCUMENTS
 
@@ -28,8 +35,11 @@ def test_analysis_module_has_heldout_defaults():
 def test_grouped_summary_uses_question_type():
     from evidencegraph.semantic_error_analysis import _classify
 
-    assert _classify(
-        [{"passage_id": "gold", "rank": 1, "score": 1.0}],
-        [{"passage_id": "gold", "rank": 1, "score": 1.0}],
-        {"gold"},
-    )["category"] == "none"
+    assert (
+        _classify(
+            [{"passage_id": "gold", "rank": 1, "score": 1.0}],
+            [{"passage_id": "gold", "rank": 1, "score": 1.0}],
+            {"gold"},
+        )["category"]
+        == "none"
+    )

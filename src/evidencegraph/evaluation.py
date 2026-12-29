@@ -42,15 +42,20 @@ def _document_id(name: str, text: str) -> str:
 
 def load_passages(directory: Path | Sequence[Path]) -> list[Passage]:
     passages: list[Passage] = []
+    seen_passage_ids: set[str] = set()
     directories = [directory] if isinstance(directory, Path) else list(directory)
     for source_directory in directories:
         for path in sorted(source_directory.glob("*.md")):
             text = path.read_text(encoding="utf-8")
             document_id = _document_id(path.name, text)
             for position, content in enumerate(chunk_text(text)):
+                passage_id = f"{document_id}:{position}"
+                if passage_id in seen_passage_ids:
+                    raise ValueError(f"duplicate evaluation passage ID: {passage_id}")
+                seen_passage_ids.add(passage_id)
                 passages.append(
                     Passage(
-                        id=f"{document_id}:{position}",
+                        id=passage_id,
                         document_id=document_id,
                         document_name=path.name,
                         text=content,
@@ -71,6 +76,16 @@ def load_questions(path: Path, passage_ids: set[str]) -> list[EvaluationQuestion
             continue
         try:
             record = json.loads(line)
+            if not isinstance(record, dict):
+                raise TypeError("question record must be an object")
+            if not isinstance(record.get("id"), str) or not record["id"].strip():
+                raise ValueError("question ID must be a non-empty string")
+            if not isinstance(record.get("relevant_passage_ids"), list) or any(
+                not isinstance(passage_id, str) for passage_id in record["relevant_passage_ids"]
+            ):
+                raise ValueError("relevant_passage_ids must be a list of strings")
+            if not isinstance(record.get("relevance_reasons"), dict):
+                raise TypeError("relevance_reasons must be an object")
             question = EvaluationQuestion(
                 id=record["id"],
                 question=record["question"],
@@ -94,12 +109,13 @@ def load_questions(path: Path, passage_ids: set[str]) -> list[EvaluationQuestion
             raise ValueError(f"unknown passage IDs for {question.id}: {unknown}")
         if set(question.relevance_reasons) != set(question.relevant_passage_ids):
             raise ValueError(f"relevance reasons must match passage IDs for {question.id}")
-        if any(not isinstance(reason, str) or not reason.strip() for reason in question.relevance_reasons.values()):
+        if any(
+            not isinstance(reason, str) or not reason.strip()
+            for reason in question.relevance_reasons.values()
+        ):
             raise ValueError(f"relevance reasons must be non-empty for {question.id}")
         if question.answerable != bool(question.relevant_passage_ids):
-            raise ValueError(
-                f"answerability and relevance labels disagree for {question.id}"
-            )
+            raise ValueError(f"answerability and relevance labels disagree for {question.id}")
         seen_ids.add(question.id)
         questions.append(question)
     if not questions:
@@ -117,12 +133,16 @@ def _retrieved_ids(retriever: Retriever, question: str, method: str, k: int) -> 
 
 
 def recall_at_k(retrieved: list[str], relevant: set[str], k: int) -> float:
+    if k < 1:
+        raise ValueError("k must be positive")
     if not relevant:
         raise ValueError("Recall@k requires at least one relevant passage")
     return len(set(retrieved[:k]) & relevant) / len(relevant)
 
 
 def precision_at_k(retrieved: list[str], relevant: set[str], k: int) -> float:
+    if k < 1:
+        raise ValueError("k must be positive")
     return len(set(retrieved[:k]) & relevant) / k
 
 
@@ -141,6 +161,10 @@ def evaluate(
     semantic_cache_path: Path | None = None,
     include_timing: bool = False,
 ) -> dict[str, Any]:
+    if not k_values or any(k < 1 for k in k_values):
+        raise ValueError("k_values must contain positive integers")
+    if len(set(k_values)) != len(k_values):
+        raise ValueError("k_values must not contain duplicates")
     retriever = Retriever(passages)
     answerable = [question for question in questions if question.answerable]
     methods: dict[str, Callable[[Retriever, str, str, int], list[str]]] = {
@@ -194,13 +218,17 @@ def evaluate(
                 relevant = set(question.relevant_passage_ids)
                 recalls.append(recall_at_k(retrieved, relevant, k))
                 precisions.append(precision_at_k(retrieved, relevant, k))
-            method_metrics[f"recall_at_{k}"] = sum(recalls) / len(recalls)
-            method_metrics[f"precision_at_{k}"] = sum(precisions) / len(precisions)
+            method_metrics[f"recall_at_{k}"] = sum(recalls) / len(recalls) if recalls else None
+            method_metrics[f"precision_at_{k}"] = (
+                sum(precisions) / len(precisions) if precisions else None
+            )
         reciprocal_ranks = []
         for question in answerable:
             retrieved = retrieved_by_question[question.id]
             reciprocal_ranks.append(reciprocal_rank(retrieved, set(question.relevant_passage_ids)))
-        method_metrics["mrr"] = sum(reciprocal_ranks) / len(reciprocal_ranks)
+        method_metrics["mrr"] = (
+            sum(reciprocal_ranks) / len(reciprocal_ranks) if reciprocal_ranks else None
+        )
         results["methods"][method] = method_metrics
         if include_timing:
             method_metrics["elapsed_seconds"] = time.perf_counter() - method_started
@@ -216,7 +244,7 @@ def evaluate(
             ]
             for question in questions
         }
-        method_metrics: dict[str, Any] = {}
+        semantic_metrics: dict[str, Any] = {}
         for k in k_values:
             recalls = []
             precisions = []
@@ -225,22 +253,28 @@ def evaluate(
                 relevant = set(question.relevant_passage_ids)
                 recalls.append(recall_at_k(retrieved, relevant, k))
                 precisions.append(precision_at_k(retrieved, relevant, k))
-            method_metrics[f"recall_at_{k}"] = sum(recalls) / len(recalls)
-            method_metrics[f"precision_at_{k}"] = sum(precisions) / len(precisions)
-        method_metrics["mrr"] = sum(
-            reciprocal_rank(retrieved_by_question[question.id], set(question.relevant_passage_ids))
-            for question in answerable
-        ) / len(answerable)
-        results["methods"]["semantic"] = method_metrics
-        assert "semantic" in results
+            semantic_metrics[f"recall_at_{k}"] = sum(recalls) / len(recalls) if recalls else None
+            semantic_metrics[f"precision_at_{k}"] = (
+                sum(precisions) / len(precisions) if precisions else None
+            )
+        semantic_metrics["mrr"] = (
+            sum(
+                reciprocal_rank(
+                    retrieved_by_question[question.id], set(question.relevant_passage_ids)
+                )
+                for question in answerable
+            )
+            / len(answerable)
+            if answerable
+            else None
+        )
+        results["methods"]["semantic"] = semantic_metrics
         if include_timing:
             elapsed = time.perf_counter() - semantic_started
-            method_metrics["elapsed_seconds"] = elapsed
+            semantic_metrics["elapsed_seconds"] = elapsed
             results["semantic"]["elapsed_seconds"] = elapsed
     if include_timing:
-        results["timing"] = {
-            "evaluation_elapsed_seconds": time.perf_counter() - evaluation_started
-        }
+        results["timing"] = {"evaluation_elapsed_seconds": time.perf_counter() - evaluation_started}
     return results
 
 

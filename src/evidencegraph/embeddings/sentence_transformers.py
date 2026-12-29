@@ -43,7 +43,8 @@ class SentenceTransformersEncoder:
     @property
     def metadata(self) -> EmbeddingMetadata:
         self._ensure_model()
-        assert self._metadata is not None
+        if self._metadata is None:
+            raise RuntimeError("embedding model initialization did not provide metadata")
         return self._metadata
 
     def encode_documents(self, texts: Sequence[str]) -> EmbeddingBatch:
@@ -58,23 +59,28 @@ class SentenceTransformersEncoder:
 
     def _ensure_model(self) -> Any:
         if self._model is None:
-            self._model = self._model_factory(
+            model = self._model_factory(
                 self.config.model_name,
                 device=self.config.device,
                 revision=self.config.revision,
             )
-            dimension = self._model.get_sentence_embedding_dimension()
+            dimension_getter = getattr(model, "get_embedding_dimension", None)
+            if dimension_getter is None:
+                dimension_getter = model.get_sentence_embedding_dimension
+            dimension = dimension_getter()
             if dimension != self.config.expected_dimension:
                 raise ValueError(
                     f"model embedding dimension {dimension} does not match "
                     f"expected {self.config.expected_dimension}"
                 )
-            self._metadata = EmbeddingMetadata(
+            metadata = EmbeddingMetadata(
                 self.config.model_name,
                 dimension,
                 self.config.device,
                 self.config.revision,
             )
+            self._model = model
+            self._metadata = metadata
         return self._model
 
     def _configured_metadata(self) -> EmbeddingMetadata:

@@ -4,7 +4,11 @@ from .models import Answer, EvidenceGraph, EvidenceState, RetrievalResult
 
 
 def answer_question(
-    question: str, results: list[RetrievalResult], state: str, graph: EvidenceGraph, confidence: float
+    question: str,
+    results: list[RetrievalResult],
+    state: str,
+    graph: EvidenceGraph,
+    confidence: float,
 ) -> Answer:
     evidence_state = EvidenceState(state)
     citations = [
@@ -16,16 +20,25 @@ def answer_question(
         }
         for result in results[:4]
     ]
-    if evidence_state in {EvidenceState.INSUFFICIENT, EvidenceState.UNAVAILABLE}:
+    if evidence_state in {
+        EvidenceState.INSUFFICIENT,
+        EvidenceState.UNAVAILABLE,
+        EvidenceState.CONFLICTING,
+    }:
         text = "I cannot answer reliably from the indexed documents. The available evidence is insufficient."
         claims: list[dict] = []
     else:
         selected = results[:3]
         excerpts = " ".join(result.passage.text for result in selected)
-        text = f"Based on the indexed evidence: {excerpts}"
-        claims = [{"text": text, "supporting_passage_ids": [r.passage.id for r in selected], "verified": True}]
-        if evidence_state == EvidenceState.PARTIAL:
-            text += " Some aspects of the question remain only partially supported."
+        text = f"Potentially relevant evidence (not verified): {excerpts}"
+        claims = [
+            {
+                "text": text,
+                "supporting_passage_ids": [result.passage.id for result in selected],
+                "verified": False,
+                "verification_status": "unassessed",
+            }
+        ]
     return Answer(
         text=text,
         state=evidence_state,

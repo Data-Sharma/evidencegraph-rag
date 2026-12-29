@@ -79,6 +79,14 @@ def test_unknown_labels_are_rejected(tmp_path: Path):
         load_questions(question_file, set())
 
 
+def test_non_object_question_records_are_rejected(tmp_path: Path):
+    question_file = tmp_path / "questions.jsonl"
+    question_file.write_text("[]\n", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="invalid evaluation record at line 1"):
+        load_questions(question_file, set())
+
+
 def test_evaluation_is_deterministic():
     passages = load_passages(FIXTURES / "documents")
     questions = load_questions(
@@ -175,10 +183,7 @@ def test_timing_is_opt_in_for_machine_readable_reports(tmp_path: Path):
         include_timing=True,
     )
     assert result["timing"]["evaluation_elapsed_seconds"] >= 0
-    assert all(
-        result["methods"][method]["elapsed_seconds"] >= 0
-        for method in result["methods"]
-    )
+    assert all(result["methods"][method]["elapsed_seconds"] >= 0 for method in result["methods"])
 
 
 def test_heldout_dataset_is_separate_and_labels_resolve():
@@ -218,3 +223,26 @@ def test_question_type_defaults_and_authored_types_load(tmp_path: Path):
     )
     typed = load_questions(question_file, {"p"})
     assert typed[0].question_type == "exact_configuration"
+
+
+def test_empty_and_all_unanswerable_evaluations_report_unavailable_metrics():
+    empty = evaluate([], [])
+    assert empty["question_count"] == 0
+    assert empty["methods"]["bm25"]["mrr"] is None
+    assert empty["methods"]["hybrid"]["recall_at_1"] is None
+
+    passage = Passage("p", "d", "doc.md", "unrelated text", 0, "test")
+    unanswerable = EvaluationQuestion("u", "missing fact", False, frozenset(), {})
+    result = evaluate([passage], [unanswerable])
+    assert result["answerable_question_count"] == 0
+    assert result["methods"]["bm25"]["mrr"] is None
+    assert result["methods"]["token_overlap"]["precision_at_5"] is None
+
+
+def test_metrics_reject_nonpositive_k_and_evaluator_rejects_invalid_k_values():
+    with pytest.raises(ValueError, match="k must be positive"):
+        precision_at_k([], set(), 0)
+    with pytest.raises(ValueError, match="k must be positive"):
+        recall_at_k([], {"p"}, -1)
+    with pytest.raises(ValueError, match="positive integers"):
+        evaluate([], [], k_values=(1, 0))

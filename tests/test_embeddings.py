@@ -102,6 +102,22 @@ def test_sentence_transformers_adapter_is_lazy_and_protocol_compatible():
     assert created == [("test-model", {"device": "cpu", "revision": None})]
 
 
+def test_sentence_transformers_adapter_prefers_current_dimension_api():
+    class CurrentApiModel(MockSentenceTransformer):
+        def get_embedding_dimension(self) -> int:
+            return self.dimension
+
+        def get_sentence_embedding_dimension(self) -> int:
+            raise AssertionError("deprecated dimension API should not be used")
+
+    encoder = SentenceTransformersEncoder(
+        EmbeddingConfig(model_name="test-model", expected_dimension=3),
+        lambda model_name, **kwargs: CurrentApiModel(),
+    )
+
+    assert encoder.metadata.dimension == 3
+
+
 def test_sentence_transformers_adapter_forwards_batches_and_normalizes():
     model = MockSentenceTransformer()
     encoder = SentenceTransformersEncoder(
@@ -156,6 +172,17 @@ def test_sentence_transformers_adapter_handles_array_like_single_query_output():
         EmbeddingConfig(model_name="test-model", expected_dimension=3),
         lambda *args, **kwargs: ArrayLikeModel(),
     )
+    assert encoder.encode_query("query") == pytest.approx((1 / 3, 2 / 3, 2 / 3))
+
+
+def test_failed_model_validation_does_not_leave_partial_initialization():
+    models = [MockSentenceTransformer(2), MockSentenceTransformer(3)]
+    encoder = SentenceTransformersEncoder(
+        EmbeddingConfig(model_name="test-model", expected_dimension=3),
+        lambda *args, **kwargs: models.pop(0),
+    )
+    with pytest.raises(ValueError, match="does not match expected"):
+        encoder.encode_query("query")
     assert encoder.encode_query("query") == pytest.approx((1 / 3, 2 / 3, 2 / 3))
 
 

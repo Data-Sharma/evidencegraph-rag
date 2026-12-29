@@ -13,7 +13,10 @@ from evidencegraph.models import Passage
 
 
 def passages(*texts: str) -> list[Passage]:
-    return [Passage(f"p{index}", "doc", "doc.md", text, index, "test") for index, text in enumerate(texts)]
+    return [
+        Passage(f"p{index}", "doc", "doc.md", text, index, "test")
+        for index, text in enumerate(texts)
+    ]
 
 
 class CountingEncoder(FakeEmbeddingEncoder):
@@ -29,7 +32,9 @@ class CountingEncoder(FakeEmbeddingEncoder):
         return super().encode_documents(texts)
 
 
-def preparer(tmp_path: Path, revision: str = "r1") -> tuple[PassageEmbeddingPreparer, CountingEncoder]:
+def preparer(
+    tmp_path: Path, revision: str = "r1"
+) -> tuple[PassageEmbeddingPreparer, CountingEncoder]:
     config = EmbeddingConfig(model_name="fake", revision=revision, expected_dimension=4)
     encoder = CountingEncoder(config)
     return PassageEmbeddingPreparer(encoder, EmbeddingCache(tmp_path / "embeddings.db")), encoder

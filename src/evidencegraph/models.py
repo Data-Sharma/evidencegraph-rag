@@ -11,6 +11,7 @@ class EvidenceState(str, Enum):
     CONFLICTING = "conflicting"
     INSUFFICIENT = "insufficient"
     UNAVAILABLE = "unavailable"
+    UNASSESSED = "unassessed"
 
 
 @dataclass(frozen=True)

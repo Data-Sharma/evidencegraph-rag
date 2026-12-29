@@ -13,12 +13,15 @@ from .text import chunk_text
 class Store:
     def __init__(self, data_dir: Path):
         data_dir.mkdir(parents=True, exist_ok=True)
+        self.data_dir = data_dir
         self.path = data_dir / "evidencegraph.db"
         self._init()
 
     def _connect(self) -> sqlite3.Connection:
-        connection = sqlite3.connect(self.path)
+        connection = sqlite3.connect(self.path, timeout=5.0)
         connection.row_factory = sqlite3.Row
+        connection.execute("PRAGMA foreign_keys = ON")
+        connection.execute("PRAGMA busy_timeout = 5000")
         return connection
 
     def _init(self) -> None:
@@ -36,6 +39,8 @@ class Store:
                 CREATE TABLE IF NOT EXISTS graphs (
                     question_id TEXT PRIMARY KEY, payload TEXT NOT NULL
                 );
+                CREATE INDEX IF NOT EXISTS idx_passages_document_id
+                    ON passages(document_id);
                 """
             )
 
@@ -60,7 +65,9 @@ class Store:
 
     def documents(self) -> list[Document]:
         with closing(self._connect()) as db, db:
-            rows = db.execute("SELECT id, name, text, version FROM documents ORDER BY name").fetchall()
+            rows = db.execute(
+                "SELECT id, name, text, version FROM documents ORDER BY name"
+            ).fetchall()
         return [Document(row["id"], row["name"], row["text"], row["version"]) for row in rows]
 
     def passages(self) -> list[Passage]:
@@ -70,15 +77,57 @@ class Store:
                 "FROM passages p JOIN documents d ON d.id = p.document_id ORDER BY p.id"
             ).fetchall()
         return [
-            Passage(row["id"], row["document_id"], row["name"], row["text"], row["position"], row["version"])
+            Passage(
+                row["id"],
+                row["document_id"],
+                row["name"],
+                row["text"],
+                row["position"],
+                row["version"],
+            )
             for row in rows
         ]
 
     def delete_document(self, document_id: str) -> bool:
         with closing(self._connect()) as db, db:
-            result = db.execute("DELETE FROM documents WHERE id = ?", (document_id,))
+            passage_rows = db.execute(
+                "SELECT id FROM passages WHERE document_id = ?", (document_id,)
+            ).fetchall()
+            passage_ids = {row["id"] for row in passage_rows}
+            graph_rows = db.execute("SELECT question_id, payload FROM graphs").fetchall()
+            graph_ids = []
+            graph_passage_ids = {f"passage:{passage_id}" for passage_id in passage_ids}
+            for row in graph_rows:
+                graph = json.loads(row["payload"])
+                if any(
+                    node.get("kind") == "passage" and node.get("id") in graph_passage_ids
+                    for node in graph.get("nodes", [])
+                ):
+                    graph_ids.append((row["question_id"],))
+            db.executemany("DELETE FROM graphs WHERE question_id = ?", graph_ids)
             db.execute("DELETE FROM passages WHERE document_id = ?", (document_id,))
-        return result.rowcount > 0
+            result = db.execute("DELETE FROM documents WHERE id = ?", (document_id,))
+        if result.rowcount == 0:
+            return False
+        self._invalidate_embedding_caches(passage_ids)
+        return True
+
+    def _invalidate_embedding_caches(self, passage_ids: set[str]) -> None:
+        if not passage_ids:
+            return
+        cache_paths = set(self.data_dir.glob("embeddings*.db"))
+        cache_paths.update(self.data_dir.glob("embeddings*.sqlite"))
+        for cache_path in cache_paths:
+            with closing(sqlite3.connect(cache_path)) as db, db:
+                exists = db.execute(
+                    "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+                    ("embedding_cache",),
+                ).fetchone()
+                if exists:
+                    db.executemany(
+                        "DELETE FROM embedding_cache WHERE passage_id = ?",
+                        ((passage_id,) for passage_id in passage_ids),
+                    )
 
     def save_graph(self, question_id: str, graph: dict) -> None:
         with closing(self._connect()) as db, db:
@@ -89,5 +138,7 @@ class Store:
 
     def get_graph(self, question_id: str) -> dict | None:
         with closing(self._connect()) as db, db:
-            row = db.execute("SELECT payload FROM graphs WHERE question_id = ?", (question_id,)).fetchone()
+            row = db.execute(
+                "SELECT payload FROM graphs WHERE question_id = ?", (question_id,)
+            ).fetchone()
         return json.loads(row["payload"]) if row else None

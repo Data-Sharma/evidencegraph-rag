@@ -68,6 +68,8 @@ class EmbeddingCacheIdentity:
 
 class EmbeddingCache:
     def __init__(self, database_path: Path):
+        if str(database_path) == ":memory:":
+            raise ValueError("':memory:' is unsupported; use a persistent SQLite path")
         if str(database_path) != ":memory:":
             database_path.parent.mkdir(parents=True, exist_ok=True)
         self.database_path = database_path
