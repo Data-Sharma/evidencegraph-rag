@@ -5,7 +5,6 @@ import os
 import requests
 import streamlit as st
 
-
 API_URL = os.getenv("EVIDENCEGRAPH_API_URL", "http://127.0.0.1:8000")
 st.set_page_config(page_title="EvidenceGraph RAG", layout="wide")
 st.title("EvidenceGraph RAG")
@@ -31,7 +30,7 @@ if st.button("Ask") and question.strip():
     if response.ok:
         payload = response.json()
         st.subheader(payload["state"].title())
-        st.write(payload["text"])
+        st.text(payload["text"])
         st.json({"diagnostics": payload["diagnostics"], "citations": payload["citations"]})
         with st.expander("Evidence graph"):
             st.json(payload["graph"])

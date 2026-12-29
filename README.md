@@ -1,6 +1,6 @@
 # EvidenceGraph RAG
 
-EvidenceGraph RAG is an offline-first document question-answering service that treats retrieval as evidence acquisition. It combines BM25 lexical retrieval, a deterministic semantic-overlap fallback, query-aware planning, bounded second-pass retrieval, evidence states, citations, and an inspectable evidence graph.
+EvidenceGraph RAG is an offline-first document question-answering prototype that treats retrieval as evidence acquisition. It combines BM25 lexical retrieval, deterministic token overlap, query-aware planning, bounded second-pass retrieval, evidence states, citations, and an inspectable evidence graph.
 
 ## Quick start
 
@@ -36,20 +36,23 @@ curl.exe -F "file=@examples\sample_documents\operations.md" http://127.0.0.1:800
 curl.exe -H "Content-Type: application/json" -d '{"question":"What is the EvidenceGraph retention period?"}' http://127.0.0.1:8000/ask
 ```
 
-Responses include an evidence state, real passage identifiers, document metadata, graph nodes/edges, retrieval plan, round count, and coverage diagnostics. `sufficient`, `partial`, and `insufficient` are explicit; insufficient questions abstain.
+Responses include an evidence state, passage identifiers, document metadata, graph nodes/edges, retrieval plan, round count, and lexical-coverage diagnostics. The current offline system cannot verify entailment: retrieved excerpts are marked `unassessed`, and generated claims are never marked verified. When no usable evidence is retrieved, it abstains. Do not treat lexical overlap or coverage as factual support.
 
 ## Development
 
 ```powershell
 pytest
-ruff check src tests
+ruff check .
+ruff format --check .
 ```
 
-The local SQLite database is created under `data/` and is ignored by git. This is a local, single-user prototype: it has no authentication or tenant isolation.
+The local SQLite database is created under `data/` and is ignored by git. This is a local, single-user prototype intended for trusted local use; it has no authentication, tenant isolation, rate limiting, encryption at rest, or malware scanning. Do not expose it directly to untrusted networks.
 
 ## Design and limitations
 
-- The semantic backend is intentionally dependency-free and deterministic. `sentence-transformers` is an optional future adapter, not required for the demo.
+- The default retrieval backend is dependency-free and deterministic. `sentence-transformers` is an optional dependency used only by the explicit embedding-index and semantic-evaluation workflows; it is not invoked during API startup or ordinary retrieval.
+- Semantic evaluation can be run with `python -m evidencegraph.evaluation --semantic --documents evaluation\heldout\documents --questions evaluation\heldout\questions.jsonl --cache data\embeddings-heldout.db --output data\results\semantic-run.json`. It uses the real configured model and may download it if it is not cached.
+- The small synthetic evaluation sets are research fixtures, not a basis for a general superiority claim. Abstention-quality metrics are not implemented.
 - The mock generator quotes selected passages and does not claim that lexical overlap proves truth.
 - PDF parsing, hosted model calls, cross-encoder reranking, and a production access-control layer are not enabled in this baseline.
 - Research claims and evaluation definitions are recorded in [docs/RESEARCH.md](docs/RESEARCH.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and [docs/EVALUATION.md](docs/EVALUATION.md).
