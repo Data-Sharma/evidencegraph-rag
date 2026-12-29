@@ -7,11 +7,11 @@
    scanning, and deployment hardening do not exist. Keep this local-only.
 2. **License decision pending.** Do not add a license without maintainer
    authorization. The project is not ready for a public release on this basis.
-3. **Security CI remains blocked by Pillow.** On commit `d4a2d569`, both
-   remote runs passed all Ubuntu/Windows core and Python 3.10/3.13 UI jobs.
-   Both security jobs fail only on Pillow 13.0.0 / CVE-2026-137940. The earlier
-   Linux source-hash failure was fixed by normalizing line endings before
-   hashing; source integrity now validates across CRLF/LF checkouts.
+3. **Security CI remains blocked by Pillow.** On the latest review-workflow
+   commit `dfb29d21`, both push and PR security jobs fail only on Pillow 13.0.0
+   / CVE-2026-137940. The earlier Linux source-hash failure was fixed by
+   normalizing line endings before hashing; source integrity validates across
+   CRLF/LF checkouts.
 4. **History scan has bounded scope.** Gitleaks 8.30.1 scanned all available
    Git refs with redaction and found no findings. Ignored local files and
    external copies were not certified.
@@ -52,11 +52,11 @@
     statement, 76.86% branch, and 85.05% combined coverage. The project has no
     configured minimum; `embedding_index.py` and `semantic_error_analysis.py`
     remain below earlier critical-module goals.
-12. **Cross-platform Phase 5 matrix passed.** Local validation used Windows/
-    Python 3.13.7; the follow-up remote run passed core tests on Ubuntu and
-    Windows with Python 3.10 and 3.13, plus both UI jobs. See
-    `docs/audit/PHASE5_RESEARCH_VALIDATION.md`; the separate Pillow security
-    finding remains open.
+12. **Cross-platform Phase 5 matrix passed.** On commit `dfb29d21`, both push
+    and PR runs passed core tests on Ubuntu and Windows with Python 3.10 and
+    3.13, plus UI jobs on Python 3.10 and 3.13. Bandit also passed; pip-audit
+    failed only on the documented Pillow advisory. See
+    `docs/audit/PHASE5_RESEARCH_VALIDATION.md`.
 13. **Optional UI dependency advisory.** The installed Streamlit UI extra
     brings affected Pillow 13.0.0. The upstream fix is merged, but the
     13.1.0 PyPI release endpoint still returned 404 on 2026-12-30; the

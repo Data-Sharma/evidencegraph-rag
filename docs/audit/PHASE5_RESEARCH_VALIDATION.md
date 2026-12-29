@@ -206,7 +206,7 @@ The `agreement` and `validate-adjudication` subcommands are documented in
 ## Local validation
 
 - `.\.venv\Scripts\python.exe -m pytest --cov=src/evidencegraph --cov-branch --cov-report=term`:
-  **119 passed**; 89.06% statement, 77.51% branch, and 86.30% combined
+  **129 passed**; 87.76% statement, 76.86% branch, and 85.05% combined
   coverage.
 - `.\.venv\Scripts\python.exe -m ruff check .`: passed.
 - `.\.venv\Scripts\python.exe -m ruff format --check .`: passed.
@@ -240,6 +240,16 @@ finding failed.
 
 - [Push CI run](https://github.com/Data-Sharma/evidencegraph-rag/actions/runs/52603116041)
 - [PR CI run](https://github.com/Data-Sharma/evidencegraph-rag/actions/runs/52603125396)
+
+For the independent-review infrastructure commit
+`dfb29d21a1bcc47e103c0c0187191dd8ee914d6d`, both push and PR workflows have
+completed. All six core/UI test jobs passed in each run: Ubuntu and Windows,
+Python 3.10 and 3.13, plus UI Python 3.10 and 3.13. Bandit passed in the
+security jobs. Both security jobs failed only because pip-audit reported
+Pillow 13.0.0 / CVE-2026-137940; no test or other security finding failed.
+
+- [Push CI run](https://github.com/Data-Sharma/evidencegraph-rag/actions/runs/52607136452)
+- [PR CI run](https://github.com/Data-Sharma/evidencegraph-rag/actions/runs/52607145726)
 
 ## Conclusion
 

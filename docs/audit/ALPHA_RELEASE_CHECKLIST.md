@@ -33,8 +33,9 @@
 - [ ] Maintainer decision and rights review for a project license. No license
       is added by this checklist.
 - [ ] Confirm private vulnerability-reporting contact/configuration.
-- [ ] Observe every remote CI job for the new Phase 5 commit (the previous
-      checkpoint's six core/UI jobs passed).
+- [x] Observe every remote CI job for the review-workflow commit: all six
+      core/UI jobs passed in both push and PR runs; both security jobs failed
+      only on the documented Pillow advisory.
 - [ ] Review low-coverage critical modules, especially
       `embedding_index.py` and `semantic_error_analysis.py`.
 - [ ] Resolve or formally accept the Pillow 13.0.0 advisory in the optional UI
