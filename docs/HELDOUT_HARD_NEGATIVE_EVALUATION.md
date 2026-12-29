@@ -55,7 +55,8 @@ The diagnostic report uses the same inputs and cache:
 
 Semantic retrieval used `all-MiniLM-L6-v2`, revision `null`, dimension 384,
 CPU, 11 initial cache misses, and 91.80 seconds. These results are descriptive
-only; the sample is too small for significance claims.
+only; the sample is too small for significance claims. The revision is
+historically unspecified and has not been backfilled.
 
 ## Comparison with previous failures
 
@@ -71,8 +72,19 @@ failure/win IDs, and means grouped by authored `question_type`.
 The benchmark remains small, labels are human judgments from one review pass,
 and each document currently produces one passage. Hard negatives are plausible
 but may not represent production traffic. Unanswerable questions remain
-outside retrieval metrics because no abstention classifier exists. No model or
-retrieval parameters were tuned.
+outside these retrieval metrics. A separate service-path answerability
+evaluation now measures the application response policy; it found that all
+two unanswerable examples in this set returned non-abstaining `unassessed`
+responses. No model or retrieval parameters were tuned.
+
+## Phase 2 reproducibility note
+
+The new pinned rerun is recorded at
+`data/results/retrieval-phase2-hard-negatives-pinned.json`. It uses the same
+corpus, questions, labels, and metric definitions with revision
+`1110a243fdf4706b3f48f1d95db1a4f5529b4d41`. Its result does not replace this
+historical output; the hard-negative metrics match the descriptive pattern
+reported above.
 
 ## Exactly one next stage
 

@@ -52,3 +52,25 @@ The local API remains single-user and unauthenticated. No production routing,
 retrieval algorithm, question, relevance label, or historical result was
 replaced. The CI jobs were added but have not run on GitHub because this
 branch was not pushed.
+
+## Phase 2 additions
+
+- Added an application-path answerability evaluator for
+  `EvidenceGraphService.ask()`. It reports an abstention-positive confusion
+  matrix and explicitly leaves claim correctness, selective risk, and other
+  unsupported metrics unavailable.
+- Pinned the default Sentence Transformers revision and expanded embedding
+  cache identity to distinguish device and encoder settings as well as model
+  revision, normalization, passage ID, and passage text hash.
+- Added reproducibility metadata to evaluation CLI outputs: corpus/question
+  hashes, Git HEAD and worktree state, runtime, dependency versions, hardware
+  architecture, semantic configuration, latency, and cache counts. The CLI
+  refuses to overwrite an existing result.
+- Added Streamlit document listing/deletion and explicit connection/timeout
+  error display. API behavior and production retrieval routing are unchanged.
+- Declared the README as package long-description metadata after strict Twine
+  validation exposed its omission.
+
+The Phase 2 evidence and unresolved limits are recorded in
+[`PHASE2_TRACEABILITY.md`](PHASE2_TRACEABILITY.md). Historical benchmark
+results and labels were preserved.

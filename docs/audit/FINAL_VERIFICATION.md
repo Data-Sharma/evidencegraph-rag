@@ -2,43 +2,59 @@
 
 ## Status
 
-**Local verification: pass with documented limits. Release readiness: not
-approved.**
+**Local Phase 3 work is verified on Windows/Python 3.13.7; alpha release
+readiness is blocked.** A clean-worktree package run, post-commit history
+scan, and pinned clean-worktree benchmark run are pending.
 
-The source/test tree passes lint, formatting, ordinary mypy, Bandit, local
-pip-audit, dependency consistency, API/CLI smoke checks, and package building.
-The final test run was **71 passed** with **82% line coverage**; the strict
-ResourceWarning filter found no unclosed database warnings. One
-FastAPI/OpenTelemetry deprecation warning remains.
+The Phase 3 suite completed with 101 passing tests. Coverage.py reports
+88.2% statement coverage, 75.4% branch coverage, and 85.5% combined coverage.
+Ruff check/format and mypy passed. Seven Streamlit AppTest cases use mocked
+HTTP responses; they are not browser-based end-to-end coverage. Results and
+coverage by critical module are in [`TEST_REPORT.md`](TEST_REPORT.md).
 
-The baseline, implementation, tests, security posture, benchmark results, and
-remaining issues are in:
+Answerability results were independently recomputed from per-question records.
+All seven labeled-unanswerable questions across development, held-out, and
+hard-negative sets returned non-abstaining `unassessed` results. The accuracy
+figures are abstention-classification accuracy, not factual answer accuracy.
+Citation measures are relevance-label proxies; no claim-correctness or
+entailment labels exist.
 
-- [BASELINE_REPORT.md](BASELINE_REPORT.md)
-- [IMPLEMENTATION_REPORT.md](IMPLEMENTATION_REPORT.md)
-- [TEST_REPORT.md](TEST_REPORT.md)
-- [SECURITY_REPORT.md](SECURITY_REPORT.md)
-- [BENCHMARK_COMPARISON.md](BENCHMARK_COMPARISON.md)
-- [REMAINING_ISSUES.md](REMAINING_ISSUES.md)
+The pinned four-method retrieval results are recorded in
+[`BENCHMARK_COMPARISON.md`](BENCHMARK_COMPARISON.md). Semantic retrieval
+improved MRR on development and hard negatives, but trailed lexical methods at
+top ranks on held-out. The small synthetic samples support descriptive
+comparisons only.
 
-## Release blockers and process
+## Changes and Git
 
-No license was selected because ownership and licensing intent require a
-maintainer decision. No remote CI result exists: this branch was not pushed.
-No pull request, release, or GitHub issue was created. The work is committed
-locally in two logically grouped commits. Given the explicit
-trusted-local-only security posture and unresolved release decisions, the
-changes should not be presented as production-ready.
+The uncommitted Phase 2 work was preserved and organized into local commits:
 
-Historical results, question sets, labels, and human-review artifacts were not
-modified. New audit benchmark JSON files are ignored under `data/results/`;
-the benchmark values needed to reproduce this report are included in the
-tracked comparison report.
+- `9e44f25` — application answerability evaluation.
+- `75357f8` — pinned semantic embedding provenance and Git metadata handling.
+- `33352b2` — Streamlit document management and AppTest coverage.
+- `ca1655d` — security disclosure guidance and repository templates.
+- Earlier commits `784fc09` and `c3eff0b` remain in history.
 
-## One recommended next engineering task
+No commit was pushed, merged, or published. A license was not selected.
+Historical evaluation question/document files were unchanged, and earlier
+benchmark result files were not overwritten.
 
-Implement an explicit, deterministic abstention-evaluation report for the
-existing answerable/unanswerable datasets. The current evaluator omits
-unanswerable examples from retrieval metrics and reports abstention as
-`not_implemented`, so current scores cannot measure false answers or useful
-abstention.
+## Remaining release blockers
+
+- Independent answer correctness and abstention labels do not exist; no
+  independent reviewer agreement is claimed.
+- Source-document provenance and licensing are incomplete. Do not select MIT
+  or Apache-2.0 without rights review and maintainer authorization.
+- The application has no authentication or tenant isolation and remains
+  local-only.
+- `embedding_index.py` and `semantic_error_analysis.py` have low line
+  coverage (60.9% and 37.6%). The CI matrix has not run remotely; Python 3.10
+  and Linux are unobserved.
+- Citation metadata author details and private vulnerability-reporting
+  configuration need maintainer confirmation.
+
+See the [alpha release checklist](ALPHA_RELEASE_CHECKLIST.md) and
+[`PHASE3_RESEARCH_VALIDATION.md`](PHASE3_RESEARCH_VALIDATION.md) for measured
+results and commands. The recommended immediate action is independent
+annotation with verified source provenance, not retrieval or threshold
+tuning.

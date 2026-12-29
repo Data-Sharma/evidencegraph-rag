@@ -1,29 +1,37 @@
 # Remaining issues
 
-## Release/security
+## Release and security
 
 1. **Not safe for untrusted network deployment.** Authentication,
    authorization, tenant isolation, rate limiting, encryption at rest, malware
    scanning, and deployment hardening do not exist. Keep this local-only.
-2. **No history-wide credential scan.** `.env` is ignored, but the audit did
-   not certify Git history or ignored local files.
-3. **License decision pending.** Do not add a license without maintainer
+2. **License decision pending.** Do not add a license without maintainer
    authorization. The project is not ready for a public release on this basis.
-4. **No remote CI result.** The pinned cross-platform workflow is configured
+3. **No remote CI result.** The pinned cross-platform workflow is configured
    but has not run because the branch was not pushed.
+4. **History scan has bounded scope.** Gitleaks 8.30.1 scanned all available
+   Git refs with redaction and found no findings. Ignored local files and
+   external copies were not certified.
 
 ## Correctness and research
 
 5. **No factual verification component.** Evidence stays `unassessed`; no
    claim should be presented as independently verified.
-6. **Abstention is not evaluated.** The benchmark output labels this as
-   `not_implemented`; unanswerable questions are excluded from Recall,
-   Precision, and MRR.
-7. **Evaluation is small and synthetic.** The hard-negative set has 19
-   questions, with 17 answerable; current label audit is not independent
-   human agreement. Do not tune against or overinterpret these results.
-8. **Model revision is unspecified.** The recorded revision is `null`; pin a
-   reviewed model revision before treating semantic results as reproducible.
+6. **Observed abstention behavior is poor.** The service-path evaluator now
+   covers all 7 labeled-unanswerable examples across the three existing sets.
+   All 7 returned `unassessed` non-abstaining responses (zero true-positive
+   abstentions); answerability accuracy is therefore only the proportion of
+   answerable questions in these small sets, not evidence of factual
+   correctness.
+7. **Evaluation remains small and synthetic.** The hard-negative set has 19
+   questions. The label audit and diagnostic classifications do not represent
+   independent human agreement; do not tune against or overinterpret these
+   results.
+8. **Historical semantic results remain revision-unspecified.** New default
+   runs pin revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`, and their
+   cache identity includes revision, device, normalization, encoder settings,
+   and passage text. Historical files with a null revision remain null and
+   should not be attributed to the new pin.
 
 ## Operations and quality
 
@@ -31,15 +39,12 @@
    only from `embeddings*.db` and `embeddings*.sqlite` files under the
    configured data directory. External caches, backups, SQLite journals, and
    snapshots require separate lifecycle handling.
-10. **Performance evidence is limited.** No load, concurrency, memory, or
-    latency-distribution tests were run. Recorded semantic elapsed times
-    include model startup/preparation.
-11. **Coverage has no enforced threshold.** The measured line coverage is
-    approximately 82%; CLI and semantic-error-analysis paths have notable
-    untested branches.
+10. **Performance evidence is limited.** The benchmark records one full-run
+    latency, not per-query distributions. No load, concurrency, memory, or
+    latency-distribution tests were run.
+11. **Coverage is not enforced.** The current full suite reports 88.2%
+    statement coverage, 75.4% branch coverage, and 85.5% combined coverage.
+    `embedding_index.py` and `semantic_error_analysis.py` remain below the
+    earlier 90% critical-module target. The project has no minimum threshold.
 12. **Cross-platform matrix is unobserved.** Only Windows/Python 3.13.7 ran
-    locally; Python 3.10 and Linux depend on the newly added CI workflow.
-
-The next task selected for this audit is explicit abstention evaluation, as
-described in [FINAL_VERIFICATION.md](FINAL_VERIFICATION.md). Network exposure
-remains prohibited regardless of that work.
+    locally; Python 3.10 and Linux depend on the configured CI workflow.

@@ -12,5 +12,5 @@ The deliberately small contribution is integration with observable stopping cond
 
 ## Limitations
 
-The offline implementation has no learned embeddings, cross-encoder, calibrated probabilities, or human-labeled benchmark. Results must be reported honestly after running the evaluation dataset; no performance numbers are included here.
+The production API remains lexical and has no learned embeddings, cross-encoder, calibrated probabilities, or entailment verifier. An opt-in Sentence Transformers component supports offline embedding preparation and isolated semantic retrieval/evaluation; it does not change API startup or routing. The small synthetic passage labels are human-authored and reviewable, but they have not been independently adjudicated. Results must be reported honestly and do not establish superiority.
 

@@ -76,3 +76,41 @@ synthetic datasets and incomplete independent label review do not support
 statistical or general superiority claims. Model revision is not pinned, and
 abstention behavior is not measured; both limit reproducibility and evaluation
 completeness.
+
+## Phase 2 pinned reruns
+
+The three new outputs
+`retrieval-phase2-development-pinned.json`,
+`retrieval-phase2-heldout-pinned.json`, and
+`retrieval-phase2-hard-negatives-pinned.json` were generated with the same
+documents, questions, passage labels, and metric implementation as their
+corresponding historical runs. The hard-negative corpus combines the
+preserved held-out documents with its five additional documents. No benchmark
+input or historical result was changed.
+
+The approved local snapshot was used offline:
+`sentence-transformers/all-MiniLM-L6-v2`,
+revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`, dimension 384, CPU.
+Versions recorded were Sentence Transformers 6.2.0, Torch 2.15.0,
+Transformers 5.27.1, and FastAPI 0.170.2. Runs recorded Git HEAD
+`c3eff0b57a1f2ff8e17c8198f8c577bbe2f4be50` and `git_worktree_clean=false`.
+The new caches were initially empty; preparation reported 40/0, 6/0, and
+11/0 hits/misses. A repeated hard-negative run reported 11 hits and 0 misses.
+Full semantic evaluation elapsed times were 90.76, 27.10, and 26.27 seconds,
+respectively; these are single CPU wall-clock measurements including model
+initialization and query encoding.
+
+Each cell below is `Recall@1/@3/@5 | Precision@1/@3/@5 | MRR`.
+
+| Corpus | BM25 | Token overlap | Hybrid | Semantic |
+|---|---|---|---|---|
+| Development | `.870/.935/.957 | .913/.333/.209 | .935` | `.848/.935/.957 | .870/.333/.209 | .913` | `.870/.935/.957 | .913/.333/.209 | .935` | `.870/1.000/1.000 | .913/.362/.217 | .957` |
+| Held-out | `.882/.971/1.000 | .882/.333/.212 | .941` | `.882/1.000/1.000 | .882/.353/.212 | .941` | `.882/1.000/1.000 | .882/.353/.212 | .941` | `.794/.912/1.000 | .824/.314/.212 | .887` |
+| Hard negatives | `.794/.971/1.000 | .824/.333/.212 | .912` | `.794/.971/1.000 | .824/.333/.212 | .912` | `.735/.971/1.000 | .765/.333/.212 | .882` | `.853/.971/1.000 | .882/.333/.212 | .931` |
+
+Pinned results reproduce the descriptive ranking pattern: semantic retrieval
+improves Recall@3 and MRR on development and hard negatives, while lexical
+methods rank evidence better at the top on the earlier held-out set. Differences
+remain small-sample observations and are not evidence of general superiority.
+The historical outputs still have a null revision field; only these new runs
+are attributed to the pinned revision.

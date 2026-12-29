@@ -12,16 +12,25 @@
   and do not claim verification.
 - Delete removes document/passages, graphs that reference those passages, and
   matching cache rows found under the configured data directory.
-- Bandit scanned project source: no findings after the two B101 assertions
-  were removed/replaced.
+- Bandit scanned project source: no unsuppressed findings after the two B101 assertions
+  were removed/replaced. The evaluation metadata's Git commands use
+  shell-free fixed argument arrays, a PATH-resolved executable, and a
+  five-second timeout; timeouts and command failures are represented by
+  explicit provenance error codes. Rule-specific B603 suppressions cover only
+  those read-only provenance calls. Bandit reports three rule-specific
+  suppressions including B404 for the subprocess module import.
+- Gitleaks 8.30.1 scanned all available Git refs using `--log-opts=--all`
+  and `--redact=100`: no findings. Its official Windows x64 release archive
+  matched SHA-256
+  `d29144deff3a68aa93ced33dddf84b7fdc26070add4aa0f4513094c8332afc4e`.
 - The first installed-environment pip-audit run reported 44 advisory rows
   affecting `filelock`, `opentelemetry-api`, `pip`, and `transformers`.
   Upgrading the installed packages removed the findings; the final scan
   reported no known vulnerabilities. The editable project itself was skipped
   because it is not a published distribution.
 
-The upload, deletion, and evidence-state details are documented in
-[SECURITY.md](../SECURITY.md).
+The upload, deletion, and evidence-state details are documented in the
+[repository security policy](../../SECURITY.md).
 
 ## Explicitly not ready
 
@@ -32,17 +41,19 @@ networks. Deletion is not forensic erasure: WAL/journal files, backups,
 snapshots, copies, and caches outside the data directory may retain content.
 
 No secrets were printed. `.env` patterns are ignored by Git, but no dedicated
-history-wide secrets scanner was run; this report does not certify that Git
-history or local ignored files contain no credentials.
+scan of ignored local files was run; this report does not certify that local
+ignored files, external copies, backups, or snapshots contain no credentials.
 
 ## Dependency scope
 
 The audit covered the installed local environment (including the semantic
-extra and development tools; the UI extra was not installed), not a lockfile;
-the project has no lockfile and dependencies are ranges. A later fresh
-resolution can change.
-The installed versions after remediation were pip 26.3.1, filelock 4.7.0,
-opentelemetry-api 1.46.2, and transformers 5.27.1; these versions are not
-locked in project metadata. CI now audits a fresh `dev,semantic` installation.
+extra and development tools), not a lockfile; the project has no lockfile and
+dependencies are ranges. The UI extra was exercised in a disposable
+environment. A later fresh resolution can change.
+The installed versions after remediation included FastAPI 0.170.2, pip
+26.3.1, filelock 4.7.0, opentelemetry-api 1.46.2, and transformers 5.27.1;
+these versions are not locked in project metadata. CI audits a fresh
+`dev,semantic` installation.
 The chosen package license is also unresolved and requires maintainer
-authorization.
+authorization. No source-document provenance or contributor rights manifest
+was found to support a final MIT/Apache-2.0 recommendation.
