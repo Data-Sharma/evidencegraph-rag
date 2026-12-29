@@ -20,11 +20,7 @@ def answer_question(
         }
         for result in results[:4]
     ]
-    if evidence_state in {
-        EvidenceState.INSUFFICIENT,
-        EvidenceState.UNAVAILABLE,
-        EvidenceState.CONFLICTING,
-    }:
+    if evidence_state.abstains:
         text = "I cannot answer reliably from the indexed documents. The available evidence is insufficient."
         claims: list[dict] = []
     else:

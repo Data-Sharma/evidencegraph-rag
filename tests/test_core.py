@@ -3,9 +3,10 @@ from pathlib import Path
 import pytest
 
 from evidencegraph.graph import build_graph
-from evidencegraph.models import Passage, RetrievalResult
+from evidencegraph.models import Passage, QueryPlan, RetrievalResult
 from evidencegraph.planning import make_plan
 from evidencegraph.retrieval import Retriever, assess_evidence
+from evidencegraph.service import EvidenceGraphService
 from evidencegraph.storage import Store
 from evidencegraph.text import chunk_text, normalize, tokenize
 
@@ -44,6 +45,76 @@ def test_document_lifecycle(tmp_path: Path):
     assert not store.delete_document(document.id)
 
 
+def test_service_rejects_blank_question_and_abstains_without_evidence(tmp_path: Path):
+    service = EvidenceGraphService(Store(tmp_path))
+
+    with pytest.raises(ValueError, match="question cannot be empty"):
+        service.ask("  ")
+
+    question_id, answer = service.ask("What does the empty corpus say?")
+
+    assert question_id
+    assert answer.state.value == "unavailable"
+    assert answer.citations == []
+    assert service.store.get_graph(question_id) is not None
+
+
+def test_service_expands_low_coverage_results_and_stops_without_new_passages(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    import evidencegraph.service as service_module
+
+    first = Passage("p1", "d1", "one.md", "alpha backend", 0, "v1")
+    second = Passage("p2", "d2", "two.md", "beta cache", 0, "v1")
+    batches = [
+        [RetrievalResult(first, 0.4, "bm25", 1)],
+        [
+            RetrievalResult(first, 0.4, "bm25", 1),
+            RetrievalResult(second, 0.3, "dense", 1),
+        ],
+        [RetrievalResult(second, 0.3, "dense", 1)],
+    ]
+
+    class StubRetriever:
+        def __init__(self, _passages):
+            self.searches = 0
+
+        def search(self, _query, _top_k, _methods):
+            batch = batches[self.searches]
+            self.searches += 1
+            return batch
+
+    plan = QueryPlan(
+        category="comparison",
+        methods=["bm25", "dense"],
+        top_k=2,
+        rerank=False,
+        decompose=True,
+        max_rounds=3,
+        budget=4,
+        subquestions=["Compare alpha backend", "beta cache"],
+    )
+    assessments = iter([("unassessed", 0.0), ("unassessed", 0.5)])
+    monkeypatch.setattr(service_module, "make_plan", lambda *_args, **_kwargs: plan)
+    monkeypatch.setattr(service_module, "Retriever", StubRetriever)
+    monkeypatch.setattr(
+        service_module,
+        "assess_evidence",
+        lambda *_args: next(assessments),
+    )
+
+    _question_id, answer = EvidenceGraphService(Store(tmp_path)).ask(
+        "Compare alpha backend and beta cache"
+    )
+
+    assert answer.diagnostics["rounds"] == 2
+    assert [citation["passage_id"] for citation in answer.citations] == ["p1", "p2"]
+    assert [node.id for node in answer.graph.nodes if node.kind == "passage"] == [
+        "passage:p1",
+        "passage:p2",
+    ]
+
+
 def test_unrelated_retrieval_returns_no_zero_score_candidates():
     passage = Passage("p1", "d1", "one.md", "database indexing policy", 0, "v1")
     assert Retriever([passage]).search("completely unrelated astronomy", 5) == []
@@ -74,6 +145,31 @@ def test_assessment_is_unassessed_and_generation_never_claims_verified():
     assert answer.claims[0]["verified"] is False
     assert answer.claims[0]["verification_status"] == "unassessed"
     assert "not verified" in answer.text
+
+
+@pytest.mark.parametrize(
+    ("state", "abstains"),
+    [
+        ("partial", False),
+        ("sufficient", False),
+        ("unassessed", False),
+        ("conflicting", True),
+        ("insufficient", True),
+        ("unavailable", True),
+    ],
+)
+def test_generation_applies_explicit_answerability_policy(state: str, abstains: bool):
+    from evidencegraph.generation import answer_question
+
+    passage = Passage("p1", "d1", "one.md", "Relevant excerpt.", 0, "v1")
+    result = RetrievalResult(passage, 1.0, "bm25", 1)
+    graph = build_graph("Question?", [result], state)
+
+    answer = answer_question("Question?", [result], state, graph, 0.5)
+
+    assert answer.state.abstains is abstains
+    assert ("cannot answer reliably" in answer.text) is abstains
+    assert all(claim["verified"] is False for claim in answer.claims)
 
 
 def test_evidence_graph_has_document_to_passage_relationship_and_deduplicates():

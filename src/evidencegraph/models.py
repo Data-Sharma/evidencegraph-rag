@@ -13,6 +13,14 @@ class EvidenceState(str, Enum):
     UNAVAILABLE = "unavailable"
     UNASSESSED = "unassessed"
 
+    @property
+    def abstains(self) -> bool:
+        return self in {
+            EvidenceState.CONFLICTING,
+            EvidenceState.INSUFFICIENT,
+            EvidenceState.UNAVAILABLE,
+        }
+
 
 @dataclass(frozen=True)
 class Document:
