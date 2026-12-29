@@ -48,13 +48,33 @@ def test_api_rejects_empty_or_unsupported_upload(tmp_path: Path):
     )
 
 
+def test_document_list_and_missing_resource_responses(tmp_path: Path):
+    client = TestClient(create_app(Settings(data_dir=tmp_path)))
+
+    assert client.get("/documents").json() == []
+    assert client.get("/graphs/missing").status_code == 404
+    assert client.delete("/documents/missing").status_code == 404
+    uploaded = client.post(
+        "/documents",
+        files={"file": ("facts.md", b"A short indexed fact.", "text/markdown")},
+    )
+    assert uploaded.status_code == 200
+    assert [document["name"] for document in client.get("/documents").json()] == ["facts.md"]
+
+
 def test_upload_body_limit_and_path_filename_sanitization(tmp_path: Path):
     client = TestClient(create_app(Settings(data_dir=tmp_path, max_upload_mb=1)))
-    oversized = client.post(
+    oversized_file = client.post(
         "/documents",
         files={"file": ("large.md", b"x" * (1024 * 1024 + 1), "text/markdown")},
     )
-    assert oversized.status_code == 413
+    oversized_request = client.post(
+        "/documents",
+        files={"file": ("large.md", b"x" * (1024 * 1024 + 128 * 1024 + 1), "text/markdown")},
+    )
+    assert oversized_file.status_code == 413
+    assert oversized_request.status_code == 413
+    assert oversized_request.json()["detail"] == "Uploaded request is too large"
     accepted = client.post(
         "/documents",
         files={"file": ("..\\private\\facts.md", b"Safe content.", "text/markdown")},
