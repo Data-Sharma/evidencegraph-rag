@@ -29,12 +29,17 @@
   reported no known vulnerabilities. The editable project itself was skipped
   because it is not a published distribution.
 - The final Phase 3 pip-audit run, after installing the optional UI extra,
-  found Pillow 13.0.0 affected by CVE-2026-137940 / GHSA-rr9w-vmjp-9cg9. The
-  advisory lists no fixed version. EvidenceGraph only accepts text uploads and
-  does not invoke Pillow's vulnerable ImageMath integer operators, but the
-  optional UI dependency remains an unresolved scanner finding. The
-  application-level reachability assessment is not a substitute for an
-  upstream patch.
+  found Pillow 13.0.0 affected by CVE-2026-137940 / GHSA-rr9w-vmjp-9cg9.
+  GitHub's advisory marks versions through 13.0.0 affected and lists no
+  patched release. On 2026-12-29, PyPI's latest release was 13.0.0 and
+  `Pillow/13.1.0` was not published. The upstream fix commit
+  `f1d7ae17507a9131ee5f7599dd045a6ef4d40e08` exists, but it is not in a
+  published release; Python 3.10 also resolves to affected Pillow 12.3.0.
+  EvidenceGraph accepts text uploads and does not invoke Pillow's vulnerable
+  ImageMath integer operators, but the optional UI dependency remains an
+  unresolved scanner finding. No dependency pin or audit suppression was
+  added. The application-level reachability assessment is not a substitute
+  for an upstream patch.
 
 The upload, deletion, and evidence-state details are documented in the
 [repository security policy](../../SECURITY.md).

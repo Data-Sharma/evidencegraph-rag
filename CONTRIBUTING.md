@@ -13,6 +13,13 @@ python -m pip install -e ".[dev]"
 The ordinary test suite uses fake encoders and does not download a model. Do
 not add embedding generation to API startup or ordinary retrieval.
 
+Frontend tests require the optional UI extra and are run explicitly:
+
+```powershell
+python -m pip install -e ".[dev,ui]"
+python -m pytest -W error::ResourceWarning tests/test_frontend.py
+```
+
 ## Validation
 
 Before submitting a change, run:

@@ -4,9 +4,13 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 import pytest
-import requests
 
-streamlit_testing = pytest.importorskip("streamlit.testing.v1")
+streamlit_testing = pytest.importorskip(
+    "streamlit.testing.v1", reason="Install the project's [ui] extra for frontend tests."
+)
+requests = pytest.importorskip(
+    "requests", reason="Install the project's [ui] extra for frontend tests."
+)
 AppTest = streamlit_testing.AppTest
 
 FRONTEND = Path(__file__).parents[1] / "frontend" / "streamlit_app.py"
