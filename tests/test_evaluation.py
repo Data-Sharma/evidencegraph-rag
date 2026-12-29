@@ -230,6 +230,15 @@ def test_evaluation_cli_records_reproducibility_metadata_with_fake_encoder(
     output = tmp_path / "semantic.json"
     cache = tmp_path / "semantic-cache.db"
     monkeypatch.setattr(
+        evaluation_module,
+        "_git_provenance",
+        lambda: {
+            "git_commit": "test-commit",
+            "git_worktree_clean": False,
+            "git_provenance_error": None,
+        },
+    )
+    monkeypatch.setattr(
         sys,
         "argv",
         [

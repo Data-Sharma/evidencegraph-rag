@@ -184,6 +184,15 @@ def test_evaluator_cli_records_dirty_worktree_and_writes_new_result(
 ):
     output = tmp_path / "answerability.json"
     monkeypatch.setattr(
+        answerability_module,
+        "_git_provenance",
+        lambda: {
+            "git_commit": "test-commit",
+            "git_worktree_clean": False,
+            "git_provenance_error": None,
+        },
+    )
+    monkeypatch.setattr(
         sys,
         "argv",
         [
