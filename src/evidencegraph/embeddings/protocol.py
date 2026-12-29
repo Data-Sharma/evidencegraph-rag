@@ -13,6 +13,8 @@ class EmbeddingMetadata:
     dimension: int
     device: str
     revision: str | None = None
+    normalization_version: str = "l2-v1"
+    encoder_settings: str = "default"
 
 
 @dataclass(frozen=True)
@@ -23,11 +25,8 @@ class EmbeddingBatch:
 
 class EmbeddingEncoder(Protocol):
     @property
-    def metadata(self) -> EmbeddingMetadata:
-        ...
+    def metadata(self) -> EmbeddingMetadata: ...
 
-    def encode_documents(self, texts: Sequence[str]) -> EmbeddingBatch:
-        ...
+    def encode_documents(self, texts: Sequence[str]) -> EmbeddingBatch: ...
 
-    def encode_query(self, query: str) -> Vector:
-        ...
+    def encode_query(self, query: str) -> Vector: ...

@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from .embeddings import (
+    DEFAULT_MODEL_NAME,
     EmbeddingCache,
     EmbeddingConfig,
     SentenceTransformersEncoder,
@@ -20,7 +21,9 @@ DEFAULT_CACHE = Path("data/embeddings-heldout.db")
 DEFAULT_OUTPUT = Path("data/results/semantic-error-analysis.json")
 
 
-def _ranked_results(retriever: Retriever, question: str, methods: list[str] | None) -> list[dict[str, Any]]:
+def _ranked_results(
+    retriever: Retriever, question: str, methods: list[str] | None
+) -> list[dict[str, Any]]:
     results = retriever.search(question, len(retriever.passages), methods)
     results.sort(key=lambda result: (-result.score, result.passage.id))
     return [
@@ -47,7 +50,19 @@ def _classify(
 ) -> dict[str, str]:
     semantic_first = _first_relevant(semantic, relevant)
     lexical_first = _first_relevant(lexical, relevant)
-    if semantic_first is None or lexical_first is None or semantic_first <= lexical_first:
+    if semantic_first is None:
+        return {
+            "category": "missing relevant passage",
+            "basis": "No labeled relevant passage appears in the semantic top five.",
+            "status": "observed",
+        }
+    if lexical_first is None:
+        return {
+            "category": "semantic retrieval win",
+            "basis": "A relevant passage appears in semantic top five but not in BM25 top five.",
+            "status": "observed",
+        }
+    if semantic_first <= lexical_first:
         return {
             "category": "none",
             "basis": "Semantic first-relevant rank is not worse than the BM25 rank in the top five.",
@@ -70,7 +85,7 @@ def analyze(
     documents: Path = DEFAULT_DOCUMENTS,
     questions_path: Path = DEFAULT_QUESTIONS,
     cache_path: Path = DEFAULT_CACHE,
-    model_name: str = "sentence-transformers/all-MiniLM-L6-v2",
+    model_name: str = DEFAULT_MODEL_NAME,
     revision: str | None = None,
     device: str = "cpu",
     dimension: int = 384,
@@ -128,13 +143,17 @@ def analyze(
                 },
                 "semantic_failure": any(
                     item["passage_id"] not in relevant
-                    and item["rank"] < _first_relevant(rankings["semantic"], relevant)
+                    and (
+                        _first_relevant(rankings["semantic"], relevant) is None
+                        or item["rank"] < _first_relevant(rankings["semantic"], relevant)
+                    )
                     for item in rankings["semantic"]
-                    if _first_relevant(rankings["semantic"], relevant) is not None
-                ),
+                )
+                or _first_relevant(rankings["semantic"], relevant) is None,
                 "classification": classification,
             }
         )
+
     def rank_value(item: dict[str, Any], method: str) -> int:
         return item["first_relevant_rank"][method] or len(passages) + 1
 
@@ -144,9 +163,7 @@ def analyze(
         if rank_value(item, "semantic")
         < min(rank_value(item, method) for method in ("bm25", "token_overlap", "hybrid"))
     ]
-    semantic_failures = [
-        item["question_id"] for item in diagnostics if item["semantic_failure"]
-    ]
+    semantic_failures = [item["question_id"] for item in diagnostics if item["semantic_failure"]]
     lexical_wins = [
         item["question_id"]
         for item in diagnostics
@@ -179,8 +196,7 @@ def analyze(
     for group in grouped.values():
         count = group["question_count"]
         group["mean_first_relevant_rank"] = {
-            method: total / count
-            for method, total in group.pop("first_relevant_rank_sum").items()
+            method: total / count for method, total in group.pop("first_relevant_rank_sum").items()
         }
     return {
         "dataset": {

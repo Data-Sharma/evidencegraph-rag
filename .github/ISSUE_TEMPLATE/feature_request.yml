@@ -1,0 +1,21 @@
+name: Feature request
+description: Propose a focused research or engineering improvement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or research question
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Explain scope, alternatives, and how the result could be evaluated.
+    validations:
+      required: true
+  - type: textarea
+    id: risks
+    attributes:
+      label: Data, security, and evaluation risks
+      description: Do not attach private documents, credentials, or unlicensed data.

@@ -75,7 +75,9 @@ These conclusions are preliminary. The dataset has six passages, manually
 reviewed labels, and a narrow topic distribution. It cannot establish
 statistical significance, general model quality, or production behavior.
 Unanswerable questions were not used to infer abstention because the current
-retrieval API has no abstention classifier.
+retrieval metric run does not measure application abstention. The separate
+Phase 2 service-path evaluation measures response states; on the held-out set,
+both unanswerable questions returned non-abstaining `unassessed` responses.
 
 ## Exactly one next stage
 

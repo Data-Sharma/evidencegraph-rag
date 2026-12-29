@@ -38,6 +38,6 @@ def cosine_similarity(
     right_norm = math.sqrt(sum(value * value for value in right_values))
     if left_norm == 0 or right_norm == 0:
         return 0.0
-    return sum(left_value * right_value for left_value, right_value in zip(left_values, right_values)) / (
-        left_norm * right_norm
-    )
+    return sum(
+        left_value * right_value for left_value, right_value in zip(left_values, right_values)
+    ) / (left_norm * right_norm)

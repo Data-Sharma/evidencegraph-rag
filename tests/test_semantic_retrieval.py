@@ -1,5 +1,6 @@
 import json
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -102,7 +103,7 @@ def test_invalid_query_dimensions_and_non_finite_values_are_rejected(tmp_path: P
 def test_invalid_cached_vector_is_a_cache_miss_and_is_replaced(tmp_path: Path):
     cache_path = tmp_path / "embeddings.db"
     service = retriever(tmp_path, {"p1": (1, 0)}, {"query": (1, 0)})
-    with sqlite3.connect(cache_path) as db:
+    with closing(sqlite3.connect(cache_path)) as db, db:
         db.execute(
             "UPDATE embedding_cache SET vector_json = ?",
             (json.dumps([1.0]),),
@@ -111,7 +112,7 @@ def test_invalid_cached_vector_is_a_cache_miss_and_is_replaced(tmp_path: Path):
     results = service.search("query")
 
     assert [result.passage.id for result in results] == ["p1"]
-    with sqlite3.connect(cache_path) as db:
+    with closing(sqlite3.connect(cache_path)) as db, db:
         assert db.execute("SELECT COUNT(*) FROM embedding_cache").fetchone()[0] == 1
 
 

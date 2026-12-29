@@ -11,6 +11,31 @@ class EvidenceState(str, Enum):
     CONFLICTING = "conflicting"
     INSUFFICIENT = "insufficient"
     UNAVAILABLE = "unavailable"
+    UNASSESSED = "unassessed"
+
+    @property
+    def abstains(self) -> bool:
+        return self in {
+            EvidenceState.CONFLICTING,
+            EvidenceState.INSUFFICIENT,
+            EvidenceState.UNAVAILABLE,
+        }
+
+
+class AnswerabilityState(str, Enum):
+    SUPPORTED = "supported"
+    INSUFFICIENT = "insufficient"
+    CONTRADICTORY = "contradictory"
+    UNASSESSED = "unassessed"
+
+
+class AnswerGenerationState(str, Enum):
+    EXTRACTIVE = "extractive"
+    NOT_GENERATED = "not_generated"
+
+
+class FactualVerificationState(str, Enum):
+    NOT_PERFORMED = "not_performed"
 
 
 @dataclass(frozen=True)
@@ -80,4 +105,12 @@ class Answer:
     citations: list[dict[str, Any]]
     claims: list[dict[str, Any]]
     graph: EvidenceGraph
-    diagnostics: dict[str, Any]
+    evidence_available: bool = False
+    retrieved_passage_ids: list[str] = field(default_factory=list)
+    evidence_text: str = ""
+    answerability_assessment: AnswerabilityState = AnswerabilityState.UNASSESSED
+    abstained: bool = True
+    definitive_answer: str | None = None
+    answer_generation: AnswerGenerationState = AnswerGenerationState.NOT_GENERATED
+    factual_verification: FactualVerificationState = FactualVerificationState.NOT_PERFORMED
+    diagnostics: dict[str, Any] = field(default_factory=dict)

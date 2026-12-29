@@ -54,10 +54,7 @@ class PassageEmbeddingPreparer:
                 raise ValueError(
                     f"encoder returned {len(batch.vectors)} vectors for {len(missing_indices)} passages"
                 )
-            encoded = [
-                validate_vector(vector, metadata.dimension)
-                for vector in batch.vectors
-            ]
+            encoded = [validate_vector(vector, metadata.dimension) for vector in batch.vectors]
             for index, vector in zip(missing_indices, encoded):
                 ordered_vectors[index] = vector
             for index, vector in zip(missing_indices, encoded):

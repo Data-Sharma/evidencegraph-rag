@@ -17,6 +17,7 @@ from evidencegraph.embeddings import (
 def test_config_defaults_and_validation():
     config = EmbeddingConfig()
     assert config.model_name == "sentence-transformers/all-MiniLM-L6-v2"
+    assert config.revision == "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
     assert config.device == "cpu"
     assert config.batch_size == 32
     assert config.expected_dimension == 384
@@ -24,6 +25,8 @@ def test_config_defaults_and_validation():
         EmbeddingConfig(batch_size=0)
     with pytest.raises(ValueError, match="model_name"):
         EmbeddingConfig(model_name=" ")
+    with pytest.raises(ValueError, match="revision"):
+        EmbeddingConfig(model_name="test-model", revision=" ")
 
 
 def test_vector_validation_and_normalization():
@@ -95,17 +98,51 @@ def test_sentence_transformers_adapter_is_lazy_and_protocol_compatible():
         created.append((model_name, kwargs))
         return model
 
-    config = EmbeddingConfig(model_name="test-model", expected_dimension=3, batch_size=2)
+    config = EmbeddingConfig(
+        model_name="test-model",
+        revision="test-revision",
+        expected_dimension=3,
+        batch_size=2,
+    )
     encoder: EmbeddingEncoder = SentenceTransformersEncoder(config, factory)
     assert created == []
     assert encoder.metadata.model_name == "test-model"
-    assert created == [("test-model", {"device": "cpu", "revision": None})]
+    assert created == [("test-model", {"device": "cpu", "revision": "test-revision"})]
+
+
+def test_non_default_model_requires_an_explicit_revision():
+    with pytest.raises(ValueError, match="explicit revision"):
+        SentenceTransformersEncoder(
+            EmbeddingConfig(model_name="custom/model", expected_dimension=3),
+            lambda *args, **kwargs: MockSentenceTransformer(),
+        )
+
+
+def test_sentence_transformers_adapter_prefers_current_dimension_api():
+    class CurrentApiModel(MockSentenceTransformer):
+        def get_embedding_dimension(self) -> int:
+            return self.dimension
+
+        def get_sentence_embedding_dimension(self) -> int:
+            raise AssertionError("deprecated dimension API should not be used")
+
+    encoder = SentenceTransformersEncoder(
+        EmbeddingConfig(model_name="test-model", revision="test-revision", expected_dimension=3),
+        lambda model_name, **kwargs: CurrentApiModel(),
+    )
+
+    assert encoder.metadata.dimension == 3
 
 
 def test_sentence_transformers_adapter_forwards_batches_and_normalizes():
     model = MockSentenceTransformer()
     encoder = SentenceTransformersEncoder(
-        EmbeddingConfig(model_name="test-model", expected_dimension=3, batch_size=2),
+        EmbeddingConfig(
+            model_name="test-model",
+            revision="test-revision",
+            expected_dimension=3,
+            batch_size=2,
+        ),
         lambda model_name, **kwargs: model,
     )
     batch = encoder.encode_documents(["one", "two"])
@@ -120,7 +157,7 @@ def test_sentence_transformers_adapter_forwards_batches_and_normalizes():
 def test_sentence_transformers_adapter_empty_documents_do_not_load_model():
     created = []
     encoder = SentenceTransformersEncoder(
-        EmbeddingConfig(model_name="test-model", expected_dimension=3),
+        EmbeddingConfig(model_name="test-model", revision="test-revision", expected_dimension=3),
         lambda *args, **kwargs: created.append(True),
     )
     result = encoder.encode_documents([])
@@ -132,7 +169,9 @@ def test_sentence_transformers_adapter_empty_documents_do_not_load_model():
 def test_sentence_transformers_adapter_validates_dimension_and_values():
     with pytest.raises(ValueError, match="dimension"):
         SentenceTransformersEncoder(
-            EmbeddingConfig(model_name="test-model", expected_dimension=4),
+            EmbeddingConfig(
+                model_name="test-model", revision="test-revision", expected_dimension=4
+            ),
             lambda *args, **kwargs: MockSentenceTransformer(3),
         ).encode_query("query")
 
@@ -142,7 +181,9 @@ def test_sentence_transformers_adapter_validates_dimension_and_values():
 
     with pytest.raises(ValueError, match="non-finite"):
         SentenceTransformersEncoder(
-            EmbeddingConfig(model_name="test-model", expected_dimension=3),
+            EmbeddingConfig(
+                model_name="test-model", revision="test-revision", expected_dimension=3
+            ),
             lambda *args, **kwargs: InvalidModel(),
         ).encode_query("query")
 
@@ -153,9 +194,20 @@ def test_sentence_transformers_adapter_handles_array_like_single_query_output():
             return ((1.0, 2.0, 2.0),)
 
     encoder = SentenceTransformersEncoder(
-        EmbeddingConfig(model_name="test-model", expected_dimension=3),
+        EmbeddingConfig(model_name="test-model", revision="test-revision", expected_dimension=3),
         lambda *args, **kwargs: ArrayLikeModel(),
     )
+    assert encoder.encode_query("query") == pytest.approx((1 / 3, 2 / 3, 2 / 3))
+
+
+def test_failed_model_validation_does_not_leave_partial_initialization():
+    models = [MockSentenceTransformer(2), MockSentenceTransformer(3)]
+    encoder = SentenceTransformersEncoder(
+        EmbeddingConfig(model_name="test-model", revision="test-revision", expected_dimension=3),
+        lambda *args, **kwargs: models.pop(0),
+    )
+    with pytest.raises(ValueError, match="does not match expected"):
+        encoder.encode_query("query")
     assert encoder.encode_query("query") == pytest.approx((1 / 3, 2 / 3, 2 / 3))
 
 
@@ -166,5 +218,5 @@ def test_sentence_transformers_adapter_reports_missing_dependency(monkeypatch):
     monkeypatch.setattr(sentence_module.importlib, "import_module", missing_module)
     with pytest.raises(RuntimeError, match="optional 'semantic' dependency"):
         SentenceTransformersEncoder(
-            EmbeddingConfig(model_name="test-model", expected_dimension=3)
+            EmbeddingConfig(model_name="test-model", revision="test-revision", expected_dimension=3)
         ).encode_query("query")

@@ -62,11 +62,10 @@ For each answerable question with relevant passage set `R`:
 - `MRR` is the mean of `1 / rank` for the first relevant retrieved passage in the
   full evaluated ranking; questions with no relevant result contribute zero.
 
-The current retrieval API always returns ranked results and has no independent
-abstention classifier. Therefore the runner reports
-`abstention.status = "not_implemented"` rather than inventing abstention
-precision, recall, or a confusion matrix. The unanswerable records are retained
-for the later answer/evidence-state evaluation.
+The retrieval-metric runner always returns ranked results and does not define an
+abstention metric; its `abstention.status = "not_implemented"` field remains
+specific to that retrieval report. Unanswerable records are retained for the
+separate service-path answerability evaluation below.
 
 ## Limitations and safeguards
 
@@ -82,6 +81,44 @@ thresholds are tuned against these results.
 Results are not committed as claims. Run the command locally and preserve the
 machine-readable output with its corpus and code revision when comparing future
 retrievers.
+
+## Application answerability and abstention
+
+The separate
+[`evidencegraph.answerability_evaluation`](../src/evidencegraph/answerability_evaluation.py)
+runner exercises `EvidenceGraphService.ask()` on the existing questions and
+computes an abstention-positive confusion matrix. It does not change the
+retrieval metrics, labels, or production route. Run it independently for any
+existing corpus; for example:
+
+```powershell
+.\.venv\Scripts\python.exe -m evidencegraph.answerability_evaluation `
+  --documents evaluation\fixtures\documents `
+  --questions evaluation\fixtures\questions.jsonl `
+  --output data\results\answerability-development.json
+```
+
+By policy, `conflicting`, `insufficient`, and `unavailable` are abstentions.
+`partial`, `sufficient`, and `unassessed` are non-abstaining responses.
+`unassessed` means the application can return excerpts but has no entailment
+verification; it is not evidence that the answer is correct. Citation
+precision/recall are proxies against passage relevance labels, and citation
+validity only checks IDs against the corpus. Selective risk, factual correctness,
+unsupported-answer rate, and claim-level support remain unavailable because
+the datasets have no independent claim-correctness annotations.
+
+The evaluator records dataset hashes, runtime metadata, Git HEAD, and whether
+the working tree was clean. It refuses to overwrite an existing output. The
+current default model revision for new embedding runs is pinned in the encoder
+configuration; historical benchmark JSON files with a null revision remain
+unspecified and are not retroactively attributed to that pin.
+
+New question files should follow the JSONL record schema in
+[`evaluation/question.schema.json`](../evaluation/question.schema.json) and
+the independent-review protocol in
+[`ANNOTATION_GUIDE.md`](ANNOTATION_GUIDE.md). The schema validates record
+shape; the evaluator additionally validates passage references and exact
+rationale-to-label correspondence.
 
 ## Held-out evaluation
 
