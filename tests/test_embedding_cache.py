@@ -18,11 +18,19 @@ def identity(
     revision: str | None = "rev-a",
     dimension: int = 3,
     normalization: str = "v1",
+    device: str = "cpu",
+    encoder_settings: str = "default",
 ) -> EmbeddingCacheIdentity:
     return EmbeddingCacheIdentity.from_text(
         "passage-1",
         text,
-        EmbeddingMetadata(model, dimension, "cpu", revision),
+        EmbeddingMetadata(
+            model,
+            dimension,
+            device,
+            revision,
+            encoder_settings=encoder_settings,
+        ),
         normalization,
     )
 
@@ -45,6 +53,8 @@ def test_cache_miss_hit_round_trip_and_reopen(tmp_path: Path):
         {"revision": "rev-b"},
         {"dimension": 4},
         {"normalization": "v2"},
+        {"device": "cuda"},
+        {"encoder_settings": "batch-size=16"},
     ],
 )
 def test_identity_changes_cause_cache_miss(tmp_path: Path, changed: dict):

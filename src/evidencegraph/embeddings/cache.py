@@ -18,7 +18,9 @@ class EmbeddingCacheIdentity:
     model_name: str
     model_revision: str | None
     dimension: int
+    device: str
     normalization_version: str
+    encoder_settings: str
 
     @classmethod
     def from_text(
@@ -26,7 +28,7 @@ class EmbeddingCacheIdentity:
         passage_id: str,
         passage_text: str,
         metadata: EmbeddingMetadata,
-        normalization_version: str = "v1",
+        normalization_version: str | None = None,
     ) -> EmbeddingCacheIdentity:
         return cls(
             passage_id=passage_id,
@@ -34,7 +36,13 @@ class EmbeddingCacheIdentity:
             model_name=metadata.model_name,
             model_revision=metadata.revision,
             dimension=metadata.dimension,
-            normalization_version=normalization_version,
+            device=metadata.device,
+            normalization_version=(
+                metadata.normalization_version
+                if normalization_version is None
+                else normalization_version
+            ),
+            encoder_settings=metadata.encoder_settings,
         )
 
     def __post_init__(self) -> None:
@@ -46,14 +54,20 @@ class EmbeddingCacheIdentity:
             raise ValueError("model_name cannot be empty")
         if self.dimension < 1:
             raise ValueError("dimension must be positive")
+        if not self.device:
+            raise ValueError("device cannot be empty")
         if not self.normalization_version:
             raise ValueError("normalization_version cannot be empty")
+        if not self.encoder_settings:
+            raise ValueError("encoder_settings cannot be empty")
 
     @property
     def cache_key(self) -> str:
         payload = json.dumps(
             {
                 "dimension": self.dimension,
+                "device": self.device,
+                "encoder_settings": self.encoder_settings,
                 "model_name": self.model_name,
                 "model_revision": self.model_revision,
                 "normalization_version": self.normalization_version,

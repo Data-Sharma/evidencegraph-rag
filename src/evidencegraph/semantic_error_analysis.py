@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from .embeddings import (
+    DEFAULT_MODEL_NAME,
     EmbeddingCache,
     EmbeddingConfig,
     SentenceTransformersEncoder,
@@ -84,7 +85,7 @@ def analyze(
     documents: Path = DEFAULT_DOCUMENTS,
     questions_path: Path = DEFAULT_QUESTIONS,
     cache_path: Path = DEFAULT_CACHE,
-    model_name: str = "sentence-transformers/all-MiniLM-L6-v2",
+    model_name: str = DEFAULT_MODEL_NAME,
     revision: str | None = None,
     device: str = "cpu",
     dimension: int = 384,

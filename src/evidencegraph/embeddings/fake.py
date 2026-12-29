@@ -23,6 +23,7 @@ class FakeEmbeddingEncoder:
             self.config.expected_dimension,
             self.config.device,
             self.config.revision,
+            encoder_settings=f"fake-batch-size={self.config.batch_size}",
         )
         self._document_vectors = {
             text: validate_vector(vector, self.config.expected_dimension)

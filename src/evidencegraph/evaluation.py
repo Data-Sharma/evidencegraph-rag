@@ -2,14 +2,21 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.metadata
 import json
+import platform
+import shutil
+import subprocess  # nosec B404
+import sys
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from .embeddings import (
+    DEFAULT_MODEL_NAME,
     EmbeddingCache,
     EmbeddingConfig,
     EmbeddingEncoder,
@@ -121,6 +128,121 @@ def load_questions(path: Path, passage_ids: set[str]) -> list[EvaluationQuestion
     if not questions:
         raise ValueError(f"evaluation dataset contains no questions: {path}")
     return questions
+
+
+def _distribution_version(name: str) -> str | None:
+    try:
+        return importlib.metadata.version(name)
+    except importlib.metadata.PackageNotFoundError:
+        return None
+
+
+def _git_provenance() -> dict[str, str | bool | None]:
+    git = shutil.which("git")
+    if git is None:
+        return {
+            "git_commit": None,
+            "git_worktree_clean": None,
+            "git_provenance_error": "git_unavailable",
+        }
+    try:
+        commit = subprocess.run(  # nosec B603
+            [git, "rev-parse", "HEAD"],
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=5,
+        ).stdout.strip()
+        status = subprocess.run(  # nosec B603
+            [git, "status", "--porcelain"],
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=5,
+        ).stdout
+    except subprocess.TimeoutExpired:
+        return {
+            "git_commit": None,
+            "git_worktree_clean": None,
+            "git_provenance_error": "git_command_timeout",
+        }
+    except (OSError, subprocess.CalledProcessError):
+        return {
+            "git_commit": None,
+            "git_worktree_clean": None,
+            "git_provenance_error": "git_command_failed",
+        }
+    return {
+        "git_commit": commit,
+        "git_worktree_clean": not status.strip(),
+        "git_provenance_error": None,
+    }
+
+
+def _run_metadata(
+    document_paths: Sequence[Path],
+    questions_path: Path,
+    passages: Sequence[Passage],
+    questions: Sequence[EvaluationQuestion],
+    semantic_config: EmbeddingConfig | None,
+    cache_path: Path | None,
+) -> dict[str, Any]:
+    manifest = [
+        {
+            "corpus": root.name,
+            "name": path.name,
+            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        }
+        for root in document_paths
+        for path in sorted(root.glob("*.md"))
+    ]
+    serialized_manifest = json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()
+    semantic = semantic_config is not None
+    return {
+        "dataset": {
+            "document_count": len(manifest),
+            "passage_count": len(passages),
+            "question_count": len(questions),
+            "document_manifest": manifest,
+            "document_manifest_sha256": hashlib.sha256(serialized_manifest).hexdigest(),
+            "questions_name": questions_path.name,
+            "questions_sha256": hashlib.sha256(questions_path.read_bytes()).hexdigest(),
+        },
+        "configuration": {
+            "semantic_opt_in": semantic,
+            "top_k_values": list(DEFAULT_K_VALUES),
+            "semantic_model": (
+                {
+                    "model_name": semantic_config.model_name,
+                    "revision": semantic_config.revision,
+                    "dimension": semantic_config.expected_dimension,
+                    "device": semantic_config.device,
+                    "batch_size": semantic_config.batch_size,
+                    "cache_name": cache_path.name if cache_path is not None else None,
+                }
+                if semantic_config is not None
+                else None
+            ),
+        },
+        "execution": {
+            **_git_provenance(),
+            "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+            "python": sys.version.split()[0],
+            "platform": platform.platform(),
+            "hardware": {
+                "architecture": platform.machine(),
+                "device": semantic_config.device if semantic_config else "cpu",
+            },
+            "dependency_versions": {
+                "fastapi": _distribution_version("fastapi"),
+                "sentence-transformers": (
+                    _distribution_version("sentence-transformers") if semantic else None
+                ),
+                "torch": _distribution_version("torch") if semantic else None,
+                "transformers": _distribution_version("transformers") if semantic else None,
+            },
+        },
+    }
 
 
 def _retrieved_ids(retriever: Retriever, question: str, method: str, k: int) -> list[str]:
@@ -289,28 +411,35 @@ def main() -> None:
         help="opt in to learned semantic evaluation using Sentence Transformers",
     )
     parser.add_argument("--cache", type=Path, help="SQLite embedding cache for semantic evaluation")
-    parser.add_argument("--model", default="sentence-transformers/all-MiniLM-L6-v2")
+    parser.add_argument("--model", default=DEFAULT_MODEL_NAME)
     parser.add_argument("--revision")
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--dimension", type=int, default=384)
     args = parser.parse_args()
+    output = args.output or (DEFAULT_SEMANTIC_OUTPUT if args.semantic else None)
+    if output is not None and output.exists():
+        parser.error(f"refusing to overwrite existing result: {output}")
 
     document_paths = args.documents or [DEFAULT_DOCUMENTS]
     passages = load_passages(document_paths)
     questions = load_questions(args.questions, {passage.id for passage in passages})
     semantic_encoder = None
     semantic_cache_path = None
+    semantic_config = None
     if args.semantic:
         semantic_cache_path = args.cache or Path("data/embeddings.db")
-        config = EmbeddingConfig(
-            model_name=args.model,
-            revision=args.revision,
-            device=args.device,
-            batch_size=args.batch_size,
-            expected_dimension=args.dimension,
-        )
-        semantic_encoder = SentenceTransformersEncoder(config)
+        try:
+            semantic_config = EmbeddingConfig(
+                model_name=args.model,
+                revision=args.revision,
+                device=args.device,
+                batch_size=args.batch_size,
+                expected_dimension=args.dimension,
+            )
+            semantic_encoder = SentenceTransformersEncoder(semantic_config)
+        except ValueError as exc:
+            parser.error(str(exc))
     elif args.cache:
         parser.error("--cache requires --semantic")
     try:
@@ -321,13 +450,22 @@ def main() -> None:
             semantic_cache_path=semantic_cache_path,
             include_timing=True,
         )
-    except RuntimeError as exc:
+    except (RuntimeError, ValueError) as exc:
         parser.error(str(exc))
-    print(json.dumps(results, indent=2, sort_keys=True))
-    output = args.output or (DEFAULT_SEMANTIC_OUTPUT if args.semantic else None)
+    results.update(
+        _run_metadata(
+            document_paths,
+            args.questions,
+            passages,
+            questions,
+            semantic_config,
+            semantic_cache_path,
+        )
+    )
     if output:
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(results, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(json.dumps(results, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":

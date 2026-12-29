@@ -1,8 +1,10 @@
 import json
+import sys
 from pathlib import Path
 
 import pytest
 
+import evidencegraph.evaluation as evaluation_module
 from evidencegraph.embeddings import EmbeddingConfig, FakeEmbeddingEncoder
 from evidencegraph.evaluation import (
     EvaluationQuestion,
@@ -10,6 +12,7 @@ from evidencegraph.evaluation import (
     evaluate,
     load_passages,
     load_questions,
+    main,
     precision_at_k,
     recall_at_k,
     reciprocal_rank,
@@ -184,6 +187,110 @@ def test_timing_is_opt_in_for_machine_readable_reports(tmp_path: Path):
     )
     assert result["timing"]["evaluation_elapsed_seconds"] >= 0
     assert all(result["methods"][method]["elapsed_seconds"] >= 0 for method in result["methods"])
+
+
+def test_evaluation_cli_refuses_to_overwrite_results(tmp_path: Path, monkeypatch):
+    output = tmp_path / "historical.json"
+    original = '{"preserve": true}\n'
+    output.write_text(original, encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["evidencegraph-evaluate", "--output", str(output)])
+
+    with pytest.raises(SystemExit) as error:
+        main()
+
+    assert error.value.code == 2
+    assert output.read_text(encoding="utf-8") == original
+
+
+def test_semantic_cli_requires_revision_for_custom_model(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "evidencegraph-evaluate",
+            "--semantic",
+            "--model",
+            "custom/model",
+            "--output",
+            str(tmp_path / "semantic.json"),
+        ],
+    )
+
+    with pytest.raises(SystemExit) as error:
+        main()
+
+    assert error.value.code == 2
+
+
+def test_evaluation_cli_records_reproducibility_metadata_with_fake_encoder(
+    tmp_path: Path, monkeypatch, capsys: pytest.CaptureFixture[str]
+):
+    output = tmp_path / "semantic.json"
+    cache = tmp_path / "semantic-cache.db"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "evidencegraph-evaluate",
+            "--documents",
+            str(FIXTURES / "documents"),
+            "--questions",
+            str(FIXTURES / "questions.jsonl"),
+            "--semantic",
+            "--cache",
+            str(cache),
+            "--output",
+            str(output),
+        ],
+    )
+    monkeypatch.setattr(
+        evaluation_module,
+        "SentenceTransformersEncoder",
+        lambda config: FakeEmbeddingEncoder(config),
+    )
+
+    main()
+    capsys.readouterr()
+
+    result = json.loads(output.read_text(encoding="utf-8"))
+    assert result["dataset"]["document_count"] == 8
+    assert result["dataset"]["passage_count"] == 40
+    assert result["dataset"]["question_count"] == 26
+    assert len(result["dataset"]["document_manifest_sha256"]) == 64
+    assert len(result["dataset"]["questions_sha256"]) == 64
+    assert result["configuration"]["semantic_opt_in"] is True
+    assert result["configuration"]["semantic_model"]["revision"] == EmbeddingConfig().revision
+    assert result["execution"]["git_commit"]
+    assert result["execution"]["git_worktree_clean"] is False
+    assert result["execution"]["git_provenance_error"] is None
+    assert "sentence-transformers" in result["execution"]["dependency_versions"]
+
+
+def test_git_provenance_reports_timeout_and_failure(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(evaluation_module.shutil, "which", lambda _name: "C:\\git.exe")
+
+    def timeout(*_args, **_kwargs):
+        raise evaluation_module.subprocess.TimeoutExpired("git", 5)
+
+    monkeypatch.setattr(evaluation_module.subprocess, "run", timeout)
+
+    assert evaluation_module._git_provenance() == {
+        "git_commit": None,
+        "git_worktree_clean": None,
+        "git_provenance_error": "git_command_timeout",
+    }
+
+    def missing_executable(*_args, **_kwargs):
+        raise OSError("missing executable")
+
+    monkeypatch.setattr(evaluation_module.subprocess, "run", missing_executable)
+    assert evaluation_module._git_provenance() == {
+        "git_commit": None,
+        "git_worktree_clean": None,
+        "git_provenance_error": "git_command_failed",
+    }
 
 
 def test_heldout_dataset_is_separate_and_labels_resolve():

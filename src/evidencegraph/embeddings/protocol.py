@@ -13,6 +13,8 @@ class EmbeddingMetadata:
     dimension: int
     device: str
     revision: str | None = None
+    normalization_version: str = "l2-v1"
+    encoder_settings: str = "default"
 
 
 @dataclass(frozen=True)
