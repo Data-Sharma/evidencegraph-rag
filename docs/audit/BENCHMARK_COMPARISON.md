@@ -131,3 +131,41 @@ The matching application-path answerability outputs are
 They also record the clean commit. All 7 labeled-unanswerable examples still
 returned non-abstaining `unassessed` results. The separate answerability
 assessment is not included in the retrieval-metric averages.
+
+## Phase 5 provisional answerability pilot
+
+This section is an additive answerability experiment; the retrieval metric
+tables and their historical result files above are unchanged. The new
+30-question synthetic pilot has 10 examples per split, one case per category
+per split, and no independent annotation. The reserved test split was not
+scored. Results are provisional diagnostics, not a held-out superiority
+claim. Full protocol, metric definitions, model profile, and caveats are in
+[`PHASE5_RESEARCH_VALIDATION.md`](PHASE5_RESEARCH_VALIDATION.md).
+
+Abstention is the positive class. The table shows `TP/FP/TN/FN`, abstention
+precision/recall/F1, answerable-question coverage, and overall answer
+coverage. All underlying records are agent-generated provisional labels.
+
+| Method | Development (10) | Validation (10) |
+|---|---|---|
+| Phase 4 lexical verifier | `4/5/0/1`; `.444/.800/.571`; `0%`; `10%` | `5/5/0/0`; `.500/1.000/.667`; `0%`; `0%` |
+| Always abstain | `5/5/0/0`; `.500/1.000/.667`; `0%`; `0%` | `5/5/0/0`; `.500/1.000/.667`; `0%`; `0%` |
+| Retrieval-only | `0/0/5/5`; undefined/`.000/.000`; `100%`; `100%` | `0/0/5/5`; undefined/`.000/.000`; `100%`; `100%` |
+| Extractive candidate | `3/1/4/2`; `.750/.600/.667`; `80%`; `60%` | `0/0/5/5`; undefined/`.000/.000`; `100%`; `100%` |
+| MiniLM similarity | `4/4/1/1`; `.500/.800/.615`; `20%`; `20%` | `4/1/4/1`; `.800/.800/.800`; `80%`; `50%` |
+
+MiniLM's threshold (`0.6964617965`) was selected on validation by maximum
+abstention F1, with answerable coverage and lower threshold as tie-breakers.
+Validation scores are therefore in-sample threshold-selection results. The
+development split shows substantially lower answerable coverage at the same
+threshold. The shared retrieval evidence-hit rate was 100% on both pilot
+splits, which does not establish answer correctness. Similarity is not
+entailment, and no answer-correctness, citation-support, or selective-risk
+metric is available. The saved output is
+`data/results/answerability-v2-pilot.json` (a local ignored experiment
+artifact, reproducible from the command in the Phase 5 report).
+
+The pilot does not justify replacing the production verifier. Independent
+blind review and adjudication are needed before calibration or model-selection
+claims; the test split remains unscored and is not sealed from repository
+authors.

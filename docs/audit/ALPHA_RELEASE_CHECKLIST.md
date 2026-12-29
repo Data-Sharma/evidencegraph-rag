@@ -8,8 +8,15 @@
 - [x] Focused and full test suites, Ruff, mypy, and Bandit run locally.
 - [x] Existing benchmark inputs and historical result paths preserved.
 - [x] Semantic results identify a pinned model revision and cache statistics.
-- [x] Package build, strict Twine check, and installed-wheel smoke tests (see
-      the Phase 3 report for actual exit codes and environment details).
+- [x] Phase 5 service-path baseline reproduced without changing its datasets
+      or labels.
+- [x] A 30-record provenance-backed provisional pilot and blind/adjudication
+      worksheets validate; the reserved test split was not scored.
+- [x] Full local suite: 118 passed; 89.04% statement, 77.51% branch, 86.29%
+      combined coverage. Ruff, mypy, Bandit, pip check, build, and strict
+      Twine validation passed.
+- [x] Prior Phase 3 installed-wheel lifecycle smoke test recorded separately;
+      the Phase 5 package build and strict Twine check also passed.
 - [x] Streamlit AppTest exercises mocked answer states, citations, timeout,
       upload failure, and document deletion.
 - [x] Security and reporting limitations are documented.
@@ -18,12 +25,15 @@
 
 - [ ] Independently adjudicated answer-correctness/abstention dataset and
       documented source provenance/licensing.
-- [ ] Evidence-based development/validation workflow for abstention; final
-      test set must remain untouched until the policy is frozen.
+- [ ] Complete blind human review/adjudication of the v2 pilot; create a
+      separately controlled final test set before any performance claim.
+- [ ] Reassess the answerability tradeoff on independently reviewed examples;
+      the provisional MiniLM threshold is not a production policy.
 - [ ] Maintainer decision and rights review for a project license. No license
       is added by this checklist.
 - [ ] Confirm private vulnerability-reporting contact/configuration.
-- [ ] Observe the CI matrix on a committed remote revision.
+- [ ] Observe every remote CI job for the new Phase 5 commit (the previous
+      checkpoint's six core/UI jobs passed).
 - [ ] Review low-coverage critical modules, especially
       `embedding_index.py` and `semantic_error_analysis.py`.
 - [ ] Resolve or formally accept the no-fix-yet Pillow 13.0.0 advisory in the
@@ -38,18 +48,21 @@
 From a clean checkout with Python 3.10+ and the development tools installed:
 
 ```powershell
-python -m pip install -e ".[dev]"
+python -m pip install -e ".[dev,ui]"
 python -m pytest --cov=src/evidencegraph --cov-branch --cov-report=term-missing
-ruff check .
-ruff format --check .
-mypy src
+python -m ruff check .
+python -m ruff format --check .
+python -m mypy src/evidencegraph
 python -m bandit -r src
-python -m pip_audit --local
+python -m pip_audit --local --skip-editable --progress-spinner off
 python -m pip check
-python -m build
-python -m twine check --strict dist/*
+python -m build --outdir <fresh-temporary-directory>
+python -m twine check --strict <built-wheel-and-sdist>
 ```
 
-Real semantic evaluation is opt-in and can require a model download. Use the
-pinned model revision and a new output path; never overwrite historical
-results. The report's commands use cached-model/offline runs when available.
+The current pip-audit command reports Pillow 13.0.0 / CVE-2026-137940 in the
+optional UI environment; this is a documented unresolved advisory, not a
+passing security scan. For semantic evaluation, install the optional
+`semantic` extra separately and ensure the pinned model revision is already
+cached. Evaluation is configured offline-only, uses a new result path, refuses
+to overwrite an existing result, and does not score the reserved test split.

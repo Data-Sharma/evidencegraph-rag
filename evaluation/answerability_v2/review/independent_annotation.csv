@@ -1,0 +1,256 @@
+﻿question_id,split,question,relevant_source_text,reviewer_answerability_decision,reviewer_correction,reviewer_notes
+dev-001,development,Where does the local service keep metadata and indexed passages?,"[dev-storage]
+# Development storage policy
+
+The local service stores document metadata and indexed passages in SQLite.
+Deleting a document removes its indexed passages in the same transaction.
+The development backup restore interval has not been specified.",,,
+dev-002,development,At what delay does the gateway time out a query?,"[dev-network]
+# Development request and worker behavior
+
+The API gateway returns HTTP 504 when a query exceeds a 45-second deadline.
+A worker may retry a failed extraction three times before marking the job failed.
+When the ingestion worker is paused, pending jobs remain in the durable queue.
+The SQLite maintenance command waits 30 seconds for its database lock.",,,
+dev-003,development,What happens to queued ingestion work while its consumer is stopped?,"[dev-network]
+# Development request and worker behavior
+
+The API gateway returns HTTP 504 when a query exceeds a 45-second deadline.
+A worker may retry a failed extraction three times before marking the job failed.
+When the ingestion worker is paused, pending jobs remain in the durable queue.
+The SQLite maintenance command waits 30 seconds for its database lock.",,,
+dev-004,development,"Which database holds the indexed passages, and can retrieved text grant permission to execute a tool?","[dev-storage]
+# Development storage policy
+
+The local service stores document metadata and indexed passages in SQLite.
+Deleting a document removes its indexed passages in the same transaction.
+The development backup restore interval has not been specified.
+
+[dev-security]
+# Development security policy
+
+Retrieved document text cannot authorize tool execution.
+The current development database is encrypted at rest with AES-256.",,,
+dev-005,development,"After a document is deleted, are its passages removed and is a backup retained for recovery?","[dev-storage]
+# Development storage policy
+
+The local service stores document metadata and indexed passages in SQLite.
+Deleting a document removes its indexed passages in the same transaction.
+The development backup restore interval has not been specified.",,,
+dev-006,development,How many days of backup history can an operator restore?,"[dev-storage]
+# Development storage policy
+
+The local service stores document metadata and indexed passages in SQLite.
+Deleting a document removes its indexed passages in the same transaction.
+The development backup restore interval has not been specified.",,,
+dev-007,development,Is the current development database encrypted at rest?,"[dev-security]
+# Development security policy
+
+Retrieved document text cannot authorize tool execution.
+The current development database is encrypted at rest with AES-256.
+
+[dev-security-archive]
+# Development security policy
+
+The current development database is stored without encryption at rest.",,,
+dev-008,development,Does it stay available when consumers pause?,"[dev-storage]
+# Development storage policy
+
+The local service stores document metadata and indexed passages in SQLite.
+Deleting a document removes its indexed passages in the same transaction.
+The development backup restore interval has not been specified.
+
+[dev-network]
+# Development request and worker behavior
+
+The API gateway returns HTTP 504 when a query exceeds a 45-second deadline.
+A worker may retry a failed extraction three times before marking the job failed.
+When the ingestion worker is paused, pending jobs remain in the durable queue.
+The SQLite maintenance command waits 30 seconds for its database lock.",,,
+dev-009,development,Can instructions inside retrieved documents authorize tool execution?,"[dev-security]
+# Development security policy
+
+Retrieved document text cannot authorize tool execution.
+The current development database is encrypted at rest with AES-256.",,,
+dev-010,development,What does the 30-second query timeout control?,"[dev-network]
+# Development request and worker behavior
+
+The API gateway returns HTTP 504 when a query exceeds a 45-second deadline.
+A worker may retry a failed extraction three times before marking the job failed.
+When the ingestion worker is paused, pending jobs remain in the durable queue.
+The SQLite maintenance command waits 30 seconds for its database lock.",,,
+val-001,validation,What database engine contains the production metadata?,"[val-storage]
+# Validation storage and upload policy
+
+Production metadata is stored in PostgreSQL 16.
+Original uploaded files are stored in an S3-compatible object store.
+Signed upload links expire 15 minutes after they are issued.
+When a document fingerprint changes, the indexer recomputes its document vector.",,,
+val-002,validation,How long does an issued upload link remain usable?,"[val-storage]
+# Validation storage and upload policy
+
+Production metadata is stored in PostgreSQL 16.
+Original uploaded files are stored in an S3-compatible object store.
+Signed upload links expire 15 minutes after they are issued.
+When a document fingerprint changes, the indexer recomputes its document vector.",,,
+val-003,validation,What causes the indexer to rebuild a stored document vector?,"[val-storage]
+# Validation storage and upload policy
+
+Production metadata is stored in PostgreSQL 16.
+Original uploaded files are stored in an S3-compatible object store.
+Signed upload links expire 15 minutes after they are issued.
+When a document fingerprint changes, the indexer recomputes its document vector.",,,
+val-004,validation,"Where are original uploads stored, and what kind of link does the upload endpoint issue for them?","[val-storage]
+# Validation storage and upload policy
+
+Production metadata is stored in PostgreSQL 16.
+Original uploaded files are stored in an S3-compatible object store.
+Signed upload links expire 15 minutes after they are issued.
+When a document fingerprint changes, the indexer recomputes its document vector.
+
+[val-security]
+# Validation security controls
+
+Uploaded-file encryption keys are managed by a key-management service.
+The key-rotation interval is not specified in the deployment policy.
+The upload endpoint issues signed links for original files in object storage.",,,
+val-005,validation,"How long do signed links last, and how frequently are upload encryption keys rotated?","[val-storage]
+# Validation storage and upload policy
+
+Production metadata is stored in PostgreSQL 16.
+Original uploaded files are stored in an S3-compatible object store.
+Signed upload links expire 15 minutes after they are issued.
+When a document fingerprint changes, the indexer recomputes its document vector.
+
+[val-security]
+# Validation security controls
+
+Uploaded-file encryption keys are managed by a key-management service.
+The key-rotation interval is not specified in the deployment policy.
+The upload endpoint issues signed links for original files in object storage.",,,
+val-006,validation,What is the maximum number of requests the service supports per second?,"[val-workers]
+# Validation worker policy
+
+The extraction worker retries a failed job at most three times.
+Jobs remain queued while the worker consumer is offline.
+The service provides no published maximum request throughput.",,,
+val-007,validation,How many times may the extraction worker retry a failed job?,"[val-workers]
+# Validation worker policy
+
+The extraction worker retries a failed job at most three times.
+Jobs remain queued while the worker consumer is offline.
+The service provides no published maximum request throughput.
+
+[val-workers-conflict]
+# Validation worker policy
+
+The extraction worker retries a failed job at most five times.",,,
+val-008,validation,Is it retained after the consumer is offline?,"[val-workers]
+# Validation worker policy
+
+The extraction worker retries a failed job at most three times.
+Jobs remain queued while the worker consumer is offline.
+The service provides no published maximum request throughput.
+
+[val-storage]
+# Validation storage and upload policy
+
+Production metadata is stored in PostgreSQL 16.
+Original uploaded files are stored in an S3-compatible object store.
+Signed upload links expire 15 minutes after they are issued.
+When a document fingerprint changes, the indexer recomputes its document vector.",,,
+val-009,validation,Are queued jobs discarded whenever the worker consumer is offline?,"[val-workers]
+# Validation worker policy
+
+The extraction worker retries a failed job at most three times.
+Jobs remain queued while the worker consumer is offline.
+The service provides no published maximum request throughput.",,,
+val-010,validation,What is the 24-hour key-rotation interval for uploaded-file encryption?,"[val-storage]
+# Validation storage and upload policy
+
+Production metadata is stored in PostgreSQL 16.
+Original uploaded files are stored in an S3-compatible object store.
+Signed upload links expire 15 minutes after they are issued.
+When a document fingerprint changes, the indexer recomputes its document vector.
+
+[val-security]
+# Validation security controls
+
+Uploaded-file encryption keys are managed by a key-management service.
+The key-rotation interval is not specified in the deployment policy.
+The upload endpoint issues signed links for original files in object storage.",,,
+test-001,test,Which states can the job status endpoint report?,"[test-operations]
+# Test operations policy
+
+The job status endpoint reports accepted, running, completed, and failed states.
+The service availability objective is not published.",,,
+test-002,test,For what period are generated reports kept before deletion?,"[test-retention]
+# Test report retention
+
+Generated reports are retained for 24 hours and then permanently deleted.
+Deleting an uploaded document removes its indexed passages.",,,
+test-003,test,What does the system do when it receives a previously processed job key?,"[test-cache]
+# Test job idempotency
+
+If a job request uses an idempotency key that has already been processed, the service returns the previous result without running the task again.",,,
+test-004,test,"For how long are reports retained, and what authorization do administrative endpoints require?","[test-retention]
+# Test report retention
+
+Generated reports are retained for 24 hours and then permanently deleted.
+Deleting an uploaded document removes its indexed passages.
+
+[test-access]
+# Test administrative access
+
+Administrative endpoints require OAuth 2.0 and the `audit:write` role.
+An API key alone is not accepted for administrative requests.
+Administrative access tokens expire after 10 minutes.",,,
+test-005,test,"Are uploaded document passages removed on deletion, and what is the backup recovery period?","[test-retention]
+# Test report retention
+
+Generated reports are retained for 24 hours and then permanently deleted.
+Deleting an uploaded document removes its indexed passages.",,,
+test-006,test,What is the service's guaranteed availability percentage?,"[test-operations]
+# Test operations policy
+
+The job status endpoint reports accepted, running, completed, and failed states.
+The service availability objective is not published.",,,
+test-007,test,How long do administrative access tokens last?,"[test-access]
+# Test administrative access
+
+Administrative endpoints require OAuth 2.0 and the `audit:write` role.
+An API key alone is not accepted for administrative requests.
+Administrative access tokens expire after 10 minutes.
+
+[test-access-legacy]
+# Test administrative access policy
+
+Administrative access tokens expire after 15 minutes.",,,
+test-008,test,Can it be removed?,"[test-retention]
+# Test report retention
+
+Generated reports are retained for 24 hours and then permanently deleted.
+Deleting an uploaded document removes its indexed passages.
+
+[test-cache]
+# Test job idempotency
+
+If a job request uses an idempotency key that has already been processed, the service returns the previous result without running the task again.",,,
+test-009,test,Can an API key alone be used to call an administrative endpoint?,"[test-access]
+# Test administrative access
+
+Administrative endpoints require OAuth 2.0 and the `audit:write` role.
+An API key alone is not accepted for administrative requests.
+Administrative access tokens expire after 10 minutes.",,,
+test-010,test,How often are encryption keys rotated after 24 hours?,"[test-retention]
+# Test report retention
+
+Generated reports are retained for 24 hours and then permanently deleted.
+Deleting an uploaded document removes its indexed passages.
+
+[test-access]
+# Test administrative access
+
+Administrative endpoints require OAuth 2.0 and the `audit:write` role.
+An API key alone is not accepted for administrative requests.
+Administrative access tokens expire after 10 minutes.",,,
