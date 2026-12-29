@@ -1,6 +1,7 @@
 {
   "manifest_version": 1,
   "dataset": "answerability_v2",
+  "dataset_version": "answerability_v2-pilot-1",
   "hash_normalization": "SHA-256 over UTF-8 source bytes after CRLF and CR line endings are normalized to LF.",
   "provenance_note": "Synthetic source text was drafted for this pilot; no external source was intentionally used. This does not establish project ownership or redistribution rights.",
   "documents": [

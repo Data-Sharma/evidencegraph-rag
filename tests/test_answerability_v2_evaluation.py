@@ -75,20 +75,31 @@ def test_semantic_calibration_uses_validation_without_test_or_model_download():
 
 
 def test_review_worksheet_generator_writes_blind_and_adjudication_copies(tmp_path: Path):
-    copied_root = tmp_path / "pilot"
-    shutil.copytree(ROOT, copied_root)
+    output_dir = tmp_path / "issued-review-files"
 
-    blind_path, adjudication_path = write_review_worksheets(copied_root)
+    blind_path, reviewer_one_path, reviewer_two_path, adjudication_path = write_review_worksheets(
+        ROOT, output_dir
+    )
 
-    assert blind_path.exists()
-    assert adjudication_path.exists()
+    assert all(
+        path.exists()
+        for path in (blind_path, reviewer_one_path, reviewer_two_path, adjudication_path)
+    )
     with blind_path.open(encoding="utf-8-sig", newline="") as handle:
         blind = list(csv.DictReader(handle))
+    with reviewer_one_path.open(encoding="utf-8-sig", newline="") as handle:
+        reviewer_one = list(csv.DictReader(handle))
+    with reviewer_two_path.open(encoding="utf-8-sig", newline="") as handle:
+        reviewer_two = list(csv.DictReader(handle))
     with adjudication_path.open(encoding="utf-8-sig", newline="") as handle:
         adjudication = list(csv.DictReader(handle))
-    assert len(blind) == len(adjudication) == 30
+    assert len(blind) == len(reviewer_one) == len(reviewer_two) == len(adjudication) == 30
     assert "proposed_answerability" not in blind[0]
-    assert all(not row["reviewer_notes"] for row in adjudication)
+    assert "proposed_answerability" not in adjudication[0]
+    assert reviewer_one == reviewer_two
+    assert all(not row["reviewer_id"] for row in reviewer_one)
+    assert all(not row["reviewer_answerability_decision"] for row in reviewer_one)
+    assert all(not row["adjudicator_id"] for row in adjudication)
 
 
 def test_source_manifest_detects_document_changes(tmp_path: Path):
@@ -190,19 +201,33 @@ def test_extractive_candidate_requires_numeric_answer_shape():
 
 def test_review_templates_keep_human_fields_blank_and_blind_sheet_unbiased():
     blind_path = ROOT / "review" / "independent_annotation.csv"
+    reviewer_paths = [ROOT / "review" / "reviewer_1.csv", ROOT / "review" / "reviewer_2.csv"]
     adjudication_path = ROOT / "review" / "adjudication_worksheet.csv"
-    with blind_path.open(encoding="utf-8-sig", newline="") as handle:
-        blind = list(csv.DictReader(handle))
+    blind_sheets = []
+    for path in [blind_path, *reviewer_paths]:
+        with path.open(encoding="utf-8-sig", newline="") as handle:
+            blind_sheets.append(list(csv.DictReader(handle)))
     with adjudication_path.open(encoding="utf-8-sig", newline="") as handle:
         adjudication = list(csv.DictReader(handle))
 
-    assert len(blind) == len(adjudication) == 30
-    assert "proposed_answerability" not in blind[0]
-    assert "proposed_answer" not in blind[0]
-    for row in [*blind, *adjudication]:
-        assert row["reviewer_answerability_decision"] == ""
-        assert row["reviewer_correction"] == ""
-        assert row["reviewer_notes"] == ""
+    assert all(len(sheet) == 30 for sheet in blind_sheets)
+    assert len(adjudication) == 30
+    assert all("proposed_answerability" not in sheet[0] for sheet in blind_sheets)
+    assert "proposed_answer" not in adjudication[0]
+    for sheet in blind_sheets:
+        for row in sheet:
+            assert row["reviewer_id"] == ""
+            assert row["reviewer_reviewed_on"] == ""
+            assert row["reviewer_answerability_decision"] == ""
+            assert row["reviewer_expected_answer"] == ""
+            assert row["reviewer_evidence_quotes"] == ""
+            assert row["reviewer_rationale"] == ""
+            assert row["reviewer_notes"] == ""
+            assert row["relevant_source_text"]
+    for row in adjudication:
+        assert row["adjudicator_id"] == ""
+        assert row["final_answerability_decision"] == ""
+        assert row["adjudication_rationale"] == ""
         assert row["relevant_source_text"]
-    assert all(row["proposed_answerability"] for row in adjudication)
-    assert json.loads(adjudication[0]["proposed_evidence_spans"])
+        assert row["reviewer_a_answerability_decision"] == ""
+        assert row["reviewer_b_answerability_decision"] == ""

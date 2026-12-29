@@ -27,6 +27,9 @@ maintainer and contributor confirmation remains required.
 4. Ask the maintainer to select and authorize a project license only after the
    rights review is complete.
 
+Use the [maintainer source-rights confirmation checklist](MAINTAINER_SOURCE_RIGHTS_CHECKLIST.md)
+to record the evidence and approvals for each item.
+
 No independent answer-correctness or relevance-label reviewer is recorded by
 this inventory. The current datasets and generated evaluation metrics do not
 constitute independent review.

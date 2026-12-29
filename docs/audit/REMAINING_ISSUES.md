@@ -23,10 +23,11 @@
    an entailment verifier; emitted claims remain `not_performed` for factual
    verification and are never marked verified.
 6. **Answerability validation is not independent.** A 30-record synthetic
-   development/validation/test pilot and two review worksheets now exist.
-   All labels are agent-generated provisional annotations; no human decision
-   or agreement is recorded. The test split is unscored but visible in the
-   repository, so it is not sealed or independently controlled.
+   development/validation/test pilot now has three blank blind reviewer CSVs,
+   separate reviewer copies, version/source-hash checks, deterministic
+   validation, and an adjudication workflow. All labels remain provisional;
+   no human decision or agreement is recorded. The test split is unscored but
+   visible in the repository, so it is not sealed or independently controlled.
 7. **Historical evaluation remains small.** The hard-negative set has 19
    questions and overlaps held-out source documents. Use those runs only as
    historical regression measurements, not as untouched final-test evidence.
@@ -47,8 +48,8 @@
     (about 1.44 seconds/question). Parameter tensors total 86.64 MiB, but peak
     process RSS, latency distributions, concurrency, and broader hardware
     behavior were not measured.
-11. **Coverage is not enforced.** The current 119-test suite reports 89.06%
-    statement, 77.51% branch, and 86.30% combined coverage. The project has no
+11. **Coverage is not enforced.** The current 129-test suite reports 87.76%
+    statement, 76.86% branch, and 85.05% combined coverage. The project has no
     configured minimum; `embedding_index.py` and `semantic_error_analysis.py`
     remain below earlier critical-module goals.
 12. **Cross-platform Phase 5 matrix passed.** Local validation used Windows/
@@ -57,12 +58,15 @@
     `docs/audit/PHASE5_RESEARCH_VALIDATION.md`; the separate Pillow security
     finding remains open.
 13. **Optional UI dependency advisory.** The installed Streamlit UI extra
-    brings affected Pillow 13.0.0. The official advisory still lists no patched
-    version, and PyPI currently lists 13.0.0 as latest. Application source
-    does not import Pillow/ImageMath and accepts text/Markdown, but the
-    vulnerable optional dependency remains a release finding.
+    brings affected Pillow 13.0.0. The upstream fix is merged, but the
+    13.1.0 PyPI release endpoint still returned 404 on 2026-12-30; the
+    upstream milestone schedules the release for 2027-01-02. Application
+    source does not import Pillow/ImageMath and accepts text/Markdown, but the
+    vulnerable optional dependency remains a release finding until a
+    compatible release is published and verified.
 14. **Rights inventory is incomplete.** The repository has no project license.
     The pinned MiniLM model card says Apache-2.0, and the synthetic pilot
     records generated text and hashes, but project/dataset authorship,
     contributor authority, and redistribution terms still require maintainer
-    confirmation. See `docs/audit/SOURCE_RIGHTS_INVENTORY.md`.
+    confirmation. See `docs/audit/SOURCE_RIGHTS_INVENTORY.md` and
+    `docs/audit/MAINTAINER_SOURCE_RIGHTS_CHECKLIST.md`.

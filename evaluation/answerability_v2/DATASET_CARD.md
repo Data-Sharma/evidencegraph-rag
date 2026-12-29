@@ -7,6 +7,8 @@ designed to exercise annotation and evaluation mechanics, not to establish
 general answerability performance. No independent review or adjudication has
 occurred. The `test` split is included for later controlled review and has not
 been scored or used for method selection.
+Its reviewer-file version is `answerability_v2-pilot-1`, recorded in
+`SOURCE_MANIFEST.json`.
 
 ## Composition
 

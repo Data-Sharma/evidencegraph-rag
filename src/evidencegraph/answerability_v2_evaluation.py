@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import argparse
-import csv
 import hashlib
 import json
 import os
@@ -252,76 +251,15 @@ def validate_pilot(
     }
 
 
-def write_review_worksheets(root: Path = DEFAULT_ROOT) -> tuple[Path, Path]:
-    validate_pilot(root)
-    manifest = json.loads((root / "SOURCE_MANIFEST.json").read_text(encoding="utf-8"))
-    source_paths = {
-        item["document_id"]: _manifest_path(root, item["path"]) for item in manifest["documents"]
-    }
-    records = [
-        record
-        for split in ("development", "validation", "test")
-        for record in _read_jsonl(root / split / "questions.jsonl")
-    ]
-    review_dir = root / "review"
-    review_dir.mkdir(parents=True, exist_ok=True)
-    blind_path = review_dir / "independent_annotation.csv"
-    adjudication_path = review_dir / "adjudication_worksheet.csv"
-    blind_fields = (
-        "question_id",
-        "split",
-        "question",
-        "relevant_source_text",
-        "reviewer_answerability_decision",
-        "reviewer_correction",
-        "reviewer_notes",
-    )
-    adjudication_fields = (
-        "question_id",
-        "split",
-        "question",
-        "relevant_source_text",
-        "proposed_answerability",
-        "proposed_answer",
-        "proposed_evidence_spans",
-        "reviewer_answerability_decision",
-        "reviewer_correction",
-        "reviewer_notes",
-    )
-    with blind_path.open("w", encoding="utf-8-sig", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=blind_fields)
-        writer.writeheader()
-        for record in records:
-            writer.writerow(
-                {
-                    "question_id": record["id"],
-                    "split": record["split"],
-                    "question": record["question"],
-                    "relevant_source_text": _source_text(record, source_paths),
-                    "reviewer_answerability_decision": "",
-                    "reviewer_correction": "",
-                    "reviewer_notes": "",
-                }
-            )
-    with adjudication_path.open("w", encoding="utf-8-sig", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=adjudication_fields)
-        writer.writeheader()
-        for record in records:
-            writer.writerow(
-                {
-                    "question_id": record["id"],
-                    "split": record["split"],
-                    "question": record["question"],
-                    "relevant_source_text": _source_text(record, source_paths),
-                    "proposed_answerability": record["expected_answerability"],
-                    "proposed_answer": record["expected_answer"] or "",
-                    "proposed_evidence_spans": json.dumps(record["evidence_spans"]),
-                    "reviewer_answerability_decision": "",
-                    "reviewer_correction": "",
-                    "reviewer_notes": "",
-                }
-            )
-    return blind_path, adjudication_path
+def write_review_worksheets(
+    root: Path = DEFAULT_ROOT,
+    output_dir: Path | None = None,
+    *,
+    replace_empty: bool = False,
+) -> tuple[Path, Path, Path, Path]:
+    from .answerability_review import write_review_templates
+
+    return write_review_templates(root, output_dir, replace_empty=replace_empty)
 
 
 def _source_text(record: dict[str, Any], source_paths: dict[str, Path]) -> str:
@@ -694,13 +632,19 @@ def main() -> None:
     )
     parser.add_argument("--validate-only", action="store_true")
     parser.add_argument("--build-review-worksheets", action="store_true")
+    parser.add_argument("--review-output-dir", type=Path)
+    parser.add_argument("--replace-empty-review-templates", action="store_true")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     if args.validate_only:
         result: dict[str, Any] = validate_pilot(args.root)
     elif args.build_review_worksheets:
-        blind, adjudication = write_review_worksheets(args.root)
-        result = {"review_worksheets": [str(blind), str(adjudication)]}
+        paths = write_review_worksheets(
+            args.root,
+            args.review_output_dir,
+            replace_empty=args.replace_empty_review_templates,
+        )
+        result = {"review_worksheets": [str(path) for path in paths]}
     else:
         splits = tuple(args.split or ("development", "validation"))
         if "test" in splits:

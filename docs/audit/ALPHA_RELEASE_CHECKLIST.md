@@ -10,9 +10,10 @@
 - [x] Semantic results identify a pinned model revision and cache statistics.
 - [x] Phase 5 service-path baseline reproduced without changing its datasets
       or labels.
-- [x] A 30-record provenance-backed provisional pilot and blind/adjudication
-      worksheets validate; the reserved test split was not scored.
-- [x] Full local suite: 118 passed; 89.04% statement, 77.51% branch, 86.29%
+- [x] A 30-record provenance-backed provisional pilot, separate blank blind
+      reviewer copies, deterministic validation, and separate adjudication
+      workflow validate; the reserved test split was not scored.
+- [x] Full local suite: 129 passed; 87.76% statement, 76.86% branch, 85.05%
       combined coverage. Ruff, mypy, Bandit, pip check, build, and strict
       Twine validation passed.
 - [x] Prior Phase 3 installed-wheel lifecycle smoke test recorded separately;
@@ -36,8 +37,10 @@
       checkpoint's six core/UI jobs passed).
 - [ ] Review low-coverage critical modules, especially
       `embedding_index.py` and `semantic_error_analysis.py`.
-- [ ] Resolve or formally accept the no-fix-yet Pillow 13.0.0 advisory in the
-      optional UI extra before calling the full dependency environment clean.
+- [ ] Resolve or formally accept the Pillow 13.0.0 advisory in the optional UI
+      extra before calling the full dependency environment clean. The fix is
+      merged upstream; Pillow 13.1.0 is scheduled for 2027-01-02 but was not
+      published on the 2026-12-30 check.
 - [ ] Approve release notes and citation metadata after contributor and
       publication details are verified.
 - [ ] Add authentication, isolation, and deployment hardening before any
