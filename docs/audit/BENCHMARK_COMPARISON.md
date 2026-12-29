@@ -114,3 +114,20 @@ methods rank evidence better at the top on the earlier held-out set. Differences
 remain small-sample observations and are not evidence of general superiority.
 The historical outputs still have a null revision field; only these new runs
 are attributed to the pinned revision.
+
+## Phase 3 clean-worktree rerun
+
+The final outputs are the `retrieval-phase3-final-{development,heldout,hard-negatives}.json`
+files in local ignored `data/results/`. They used the same corpus/question
+files and metrics, with model and cache settings unchanged. Each records commit
+`ccdc3807db5e3b345e524cd0107432a28b62d7bc` and `git_worktree_clean=true`.
+Semantic cache hit/miss counts were 40/0, 6/0, and 11/0; full-run CPU wall
+times were 70.80, 20.88, and 19.73 seconds. Metric values matched the pinned
+Phase 2 table above. Hugging Face and Transformers offline flags were enabled,
+and the pinned local snapshot was used without downloading a model.
+
+The matching application-path answerability outputs are
+`answerability-phase3-final-{development,heldout,hard-negatives}.json`.
+They also record the clean commit. All 7 labeled-unanswerable examples still
+returned non-abstaining `unassessed` results. The separate answerability
+assessment is not included in the retrieval-metric averages.

@@ -26,6 +26,8 @@
 - [ ] Observe the CI matrix on a committed remote revision.
 - [ ] Review low-coverage critical modules, especially
       `embedding_index.py` and `semantic_error_analysis.py`.
+- [ ] Resolve or formally accept the no-fix-yet Pillow 13.0.0 advisory in the
+      optional UI extra before calling the full dependency environment clean.
 - [ ] Approve release notes and citation metadata after contributor and
       publication details are verified.
 - [ ] Add authentication, isolation, and deployment hardening before any

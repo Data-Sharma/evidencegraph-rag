@@ -45,6 +45,15 @@ would be unsafe; no threshold was changed.
 Metrics are averages on answerable questions only, in the order
 `Recall@1/@3/@5 | Precision@1/@3/@5 | MRR`. Values are from the pinned real
 model reruns already stored locally; no new model training or tuning occurred.
+The final clean-worktree outputs are
+`retrieval-phase3-final-development.json`,
+`retrieval-phase3-final-heldout.json`, and
+`retrieval-phase3-final-hard-negatives.json` (ignored local files under
+`data/results/`). The corresponding answerability outputs use
+`answerability-phase3-final-{development,heldout,hard-negatives}.json`.
+All six runs record commit `ccdc3807db5e3b345e524cd0107432a28b62d7bc` and
+`git_worktree_clean=true`. Dataset question/document hashes, Python/platform,
+package versions, architecture, and model settings are recorded in the JSON.
 
 | Corpus | BM25 | Token overlap | Hybrid | Semantic |
 |---|---|---|---|---|
@@ -57,9 +66,9 @@ lexical methods at top ranks on held-out. These are small-sample descriptive
 results, not statistical evidence or general superiority. The approved
 `sentence-transformers/all-MiniLM-L6-v2` snapshot is pinned to
 `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`, dimension 384, CPU. Recorded
-passage cache hit/miss counts were 40/0, 6/0, and 11/0; a repeated hard-negative
-run recorded 11/0. Full semantic wall times were 90.76, 27.10, and 26.27
-seconds. These are single full-run timings, not per-query distributions.
+passage cache hit/miss counts were 40/0, 6/0, and 11/0. Full semantic wall
+times for the final clean runs were 70.80, 20.88, and 19.73 seconds. These are
+single full-run timings, not per-query distributions.
 
 ## Dataset integrity and annotation status
 
@@ -79,8 +88,21 @@ development/validation/test splits remains blocked.
 ## Validation evidence
 
 - Baseline before the security and frontend test additions: 93 tests passed.
-- Final test, line/branch coverage, lint, type, package, and wheel checks:
-  recorded below after the final verification run.
+- Final full suite: 101 passed on Windows/Python 3.13.7. Coverage is 88.2%
+  statement, 75.4% branch, and 85.5% combined. Critical line coverage:
+  answerability 98.2%, API 91.1%, evaluation 89.8%, retrieval 92.8%, service
+  100%, semantic retrieval 91.2%, embedding index 60.9%, semantic error
+  analysis 37.6%.
+- Ruff check and format check, `mypy src`, Bandit, and `pip check` passed.
+- `python -m build` exit 0; `python -m twine check --strict` exit 0 for both
+  sdist and wheel. A fresh external venv installed the final wheel; app CLI,
+  evaluation CLI, and answerability CLI help returned exit 0. A live Uvicorn
+  smoke test verified health, ingestion, answer/citation, graph inspection,
+  no-overlap abstention, deletion, and graph cleanup.
+- A fresh `.[dev]` install exposed that current FastAPI TestClient requires
+  `httpx2`; it is now declared alongside `httpx` for compatibility with the
+  supported older FastAPI range. Six API tests passed in that fresh
+  development environment.
 - Streamlit coverage is `AppTest` with mocked HTTP responses, not browser-based
   end-to-end testing against a live API.
 - The Git provenance helper invokes only fixed read-only Git arguments with no
@@ -88,36 +110,103 @@ development/validation/test splits remains blocked.
   explicit provenance error codes.
 - Bandit reported no unsuppressed findings. It notes three rule-specific
   `nosec` suppressions, including static Git provenance subprocess use.
-- pip-audit reported no known vulnerabilities in the installed environment;
-  it skipped the editable project distribution because it is not published.
-- `pip check` passed. History-wide Gitleaks and final package checks are
-  recorded after they are run; they do not certify ignored files or external
-  copies.
+- `pip-audit --local --skip-editable` reported one advisory in the optional UI
+  environment: Pillow 13.0.0, CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9). The
+  advisory has no fixed version listed. The API accepts only text and does not
+  call Pillow ImageMath, but this remains a known optional-dependency finding;
+  do not claim a clean full-environment audit. The editable project
+  distribution was skipped.
+- Gitleaks 8.30.1 scanned all available refs with `--log-opts=--all` and
+  `--redact=100`: no leaks found, exit 0. The official archive SHA-256
+  matched `d29144deff3a68aa93ced33dddf84b7fdc26070add4aa0f4513094c8332afc4e`.
+- The history scan does not certify ignored local files, external copies,
+  backups, or snapshots.
 - Remote CI, Python 3.10, and Linux were not run locally.
 
 ## Phase comparison
 
 | Metric | Phase 1 | Phase 2 | Phase 3 |
 |---|---:|---:|---:|
-| Passing tests | 71 (reported baseline) | 93 (reproduced before Phase 3) | final run pending |
-| Line coverage | 82% (reported baseline) | 88% (recomputed) | final run pending |
-| Branch coverage | 79% reported (definition not independently checked) | 75.4% actual branches | final run pending |
-| Critical module coverage | N/A | below 90% in several modules | final run pending |
-| Abstention precision | N/A | N/A (0 predicted positives) | not tuned |
-| Abstention recall | N/A | 0/7 | not tuned |
-| Abstention F1 | N/A | 0 | not tuned |
+| Passing tests | 71 (reported baseline) | 93 (reproduced before Phase 3) | 101 |
+| Line coverage | 82% (reported baseline) | 88.0% (recomputed) | 88.2% |
+| Branch coverage | 79% reported (definition not independently checked) | 75.4% actual branches | 75.4% |
+| Critical module coverage | N/A | below 90% in several modules | 60.9% embedding index; 37.6% semantic error analysis |
+| Abstention precision | N/A | N/A (0 predicted positives) | N/A (0 predicted positives) |
+| Abstention recall | N/A | 0/7 | 0/7 |
+| Abstention F1 | N/A | 0 | 0 |
 | Answer correctness | N/A | N/A | N/A |
 | Unsupported-answer rate | N/A | N/A | N/A |
 | Citation correctness | N/A | N/A; only relevance proxies | N/A |
-| Secret scan findings | NOT RUN | 0 reported | pending post-commit scan |
-| Dependency vulnerabilities | 0 reported | 0 reported | final scan pending |
-| Package build | PASS | PASS (prior) | final run pending |
+| Secret scan findings | NOT RUN | 0 reported | 0 across available Git refs |
+| Dependency vulnerabilities | 0 reported | 0 reported | 1 optional UI advisory; no fix listed |
+| Package build | PASS | PASS (prior) | PASS; strict Twine PASS |
 | Remote CI | NOT RUN | NOT RUN | NOT RUN |
 
 The prior Phase 2 phrase “85% branch-inclusive” was not an actual branch
 percentage. With coverage.py's branch data, the measured values are
 88.0% statement coverage, 75.4% branch coverage, and 85.3% combined coverage.
-These denominators are reported separately here.
+These denominators are reported separately here. The prior 85% figure is the
+combined line-plus-branch report, not branch coverage.
+
+## Reproduction commands
+
+The final semantic reruns used the checked-in defaults (including the pinned
+revision) and the existing SQLite caches. Model downloads were disabled:
+
+```powershell
+$env:HF_HUB_OFFLINE = "1"
+$env:TRANSFORMERS_OFFLINE = "1"
+python -m evidencegraph.evaluation --semantic `
+  --documents evaluation\fixtures\documents `
+  --questions evaluation\fixtures\questions.jsonl `
+  --cache data\embeddings-phase2-development.db `
+  --output data\results\retrieval-phase3-final-development.json
+python -m evidencegraph.evaluation --semantic `
+  --documents evaluation\heldout\documents `
+  --questions evaluation\heldout\questions.jsonl `
+  --cache data\embeddings-phase2-heldout.db `
+  --output data\results\retrieval-phase3-final-heldout.json
+python -m evidencegraph.evaluation --semantic `
+  --documents evaluation\heldout\documents `
+  --documents evaluation\heldout_hard_negatives\documents `
+  --questions evaluation\heldout_hard_negatives\questions.jsonl `
+  --cache data\embeddings-phase2-hard-negatives.db `
+  --output data\results\retrieval-phase3-final-hard-negatives.json
+```
+
+The matching application-path answerability reruns were:
+
+```powershell
+python -m evidencegraph.answerability_evaluation `
+  --documents evaluation\fixtures\documents `
+  --questions evaluation\fixtures\questions.jsonl `
+  --output data\results\answerability-phase3-final-development.json
+python -m evidencegraph.answerability_evaluation `
+  --documents evaluation\heldout\documents `
+  --questions evaluation\heldout\questions.jsonl `
+  --output data\results\answerability-phase3-final-heldout.json
+python -m evidencegraph.answerability_evaluation `
+  --documents evaluation\heldout\documents `
+  --documents evaluation\heldout_hard_negatives\documents `
+  --questions evaluation\heldout_hard_negatives\questions.jsonl `
+  --output data\results\answerability-phase3-final-hard-negatives.json
+```
+
+All output paths are new; existing baselines were left intact.
+
+The final local checks were run with:
+
+```powershell
+python -m pytest --cov=src/evidencegraph --cov-branch --cov-report=term-missing
+ruff check .
+ruff format --check .
+mypy src
+python -m bandit -r src
+python -m pip_audit --local --skip-editable
+python -m pip check
+python -m build
+python -m twine check --strict dist/*
+```
 
 ## Release blockers and next action
 

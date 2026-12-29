@@ -51,6 +51,8 @@ The local SQLite database is created under `data/` and is ignored by git. This i
 See [SECURITY.md](SECURITY.md) for private vulnerability reporting guidance.
 Do not include credentials or private document content in public issues.
 
+For a reproducible local request walkthrough, see [docs/DEMO.md](docs/DEMO.md).
+
 ## Design and limitations
 
 - The default retrieval backend is dependency-free and deterministic. `sentence-transformers` is an optional dependency used only by the explicit embedding-index and semantic-evaluation workflows; it is not invoked during API startup or ordinary retrieval.

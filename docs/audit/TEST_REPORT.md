@@ -15,19 +15,24 @@ Additional validation:
   environment. Seven Streamlit AppTest cases cover answer states, citations,
   request timeout, upload error, and deletion. They use mocked HTTP responses;
   no browser-based end-to-end run was performed.
-- A prior Gitleaks 8.30.1 history scan found no findings. A new scan after the
-  Phase 3 local commits is pending.
-- A prior build, strict Twine check, wheel install, API import, and CLI smoke
-  check passed. The requested final rebuild and fresh-wheel API workflow check
-  are pending.
-- Three real semantic benchmark runs used the locally cached,
-  revision-pinned model in offline mode. New outputs include dataset hashes,
-  code/runtime metadata, configuration, dependency versions, hardware
-  architecture, latency, and cache counts. A repeat hard-negative run had
-  11 cache hits and 0 misses.
-- Three answerability evaluations used the current application service path.
-  Their outputs are separate from retrieval baselines and include dataset
-  hashes and worktree state.
+- Gitleaks 8.30.1 scanned all available Git refs with full redaction and found
+  no leaks. The official archive SHA-256 matched the verified digest in the
+  security report.
+- `python -m build` and `python -m twine check --strict` passed on the final
+  code commit. The final wheel installed in a fresh external venv; all three
+  CLI help commands and the live Uvicorn API workflow passed.
+- Three real semantic benchmark reruns used the locally cached, pinned model
+  with Hub/Transformers offline mode enabled. They recorded the final commit,
+  clean worktree, corpus/question hashes, model/revision, runtime/dependency
+  versions, CPU device, cache counts, and elapsed time. Cache hit/miss counts
+  were 40/0, 6/0, and 11/0; full-run times were 70.80, 20.88, and 19.73
+  seconds.
+- Three answerability evaluations exercised the application service path.
+  Their outputs are separate from retrieval baselines; all seven
+  labeled-unanswerable examples remained non-abstaining.
+- `pip-audit` found one known advisory in optional UI dependency Pillow
+  13.0.0 (CVE-2026-137940); no fixed version was listed. This is not a clean
+  environment-wide dependency audit.
 
 ## Coverage and limits
 
@@ -41,4 +46,6 @@ been observed remotely.
 
 The default FastAPI dependency range remains `>=0.110`; the local validation
 environment was upgraded to 0.170.2, whose app construction no longer emitted
-the prior telemetry deprecation. No lower-bound compatibility claim is made.
+the prior telemetry deprecation. The `dev` extra now includes `httpx2` for the
+current FastAPI TestClient while retaining `httpx` for older supported
+versions. No lower-bound compatibility claim is made.

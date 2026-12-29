@@ -19,6 +19,8 @@ during API startup or ordinary retrieval.
   statistical significance or general model superiority.
 - The API is unauthenticated and single-user. Do not expose it to untrusted
   networks.
+- The optional Streamlit UI environment currently has a pip-audit finding for
+  Pillow 13.0.0 (CVE-2026-137940); no fixed version is listed in the advisory.
 - Dataset provenance, independent answer-correctness adjudication, licensing,
   and remote CI evidence remain release blockers.
 

@@ -12,8 +12,8 @@
   and do not claim verification.
 - Delete removes document/passages, graphs that reference those passages, and
   matching cache rows found under the configured data directory.
-- Bandit scanned project source: no unsuppressed findings after the two B101 assertions
-  were removed/replaced. The evaluation metadata's Git commands use
+- Bandit scanned project source: no unsuppressed findings after the two B101
+  assertions were removed/replaced. The evaluation metadata's Git commands use
   shell-free fixed argument arrays, a PATH-resolved executable, and a
   five-second timeout; timeouts and command failures are represented by
   explicit provenance error codes. Rule-specific B603 suppressions cover only
@@ -28,6 +28,13 @@
   Upgrading the installed packages removed the findings; the final scan
   reported no known vulnerabilities. The editable project itself was skipped
   because it is not a published distribution.
+- The final Phase 3 pip-audit run, after installing the optional UI extra,
+  found Pillow 13.0.0 affected by CVE-2026-137940 / GHSA-rr9w-vmjp-9cg9. The
+  advisory lists no fixed version. EvidenceGraph only accepts text uploads and
+  does not invoke Pillow's vulnerable ImageMath integer operators, but the
+  optional UI dependency remains an unresolved scanner finding. The
+  application-level reachability assessment is not a substitute for an
+  upstream patch.
 
 The upload, deletion, and evidence-state details are documented in the
 [repository security policy](../../SECURITY.md).
@@ -46,10 +53,11 @@ ignored files, external copies, backups, or snapshots contain no credentials.
 
 ## Dependency scope
 
-The audit covered the installed local environment (including the semantic
-extra and development tools), not a lockfile; the project has no lockfile and
-dependencies are ranges. The UI extra was exercised in a disposable
-environment. A later fresh resolution can change.
+The final pip-audit covered the installed local environment (including the
+semantic and UI extras and development tools), not a lockfile; the project has
+no lockfile and dependencies are ranges. The UI extra was installed in the
+local development environment for AppTest. A later fresh resolution can
+change.
 The installed versions after remediation included FastAPI 0.170.2, pip
 26.3.1, filelock 4.7.0, opentelemetry-api 1.46.2, and transformers 5.27.1;
 these versions are not locked in project metadata. CI audits a fresh

@@ -48,3 +48,9 @@
     earlier 90% critical-module target. The project has no minimum threshold.
 12. **Cross-platform matrix is unobserved.** Only Windows/Python 3.13.7 ran
     locally; Python 3.10 and Linux depend on the configured CI workflow.
+13. **Optional UI dependency advisory.** The installed Streamlit UI extra
+    brings Pillow 13.0.0, reported by pip-audit as CVE-2026-137940 /
+    GHSA-rr9w-vmjp-9cg9. No fixed version is listed. The current app only
+    accepts text and does not call Pillow ImageMath, but this remains a
+    release dependency finding until upstream publishes a fix and the extra
+    is re-audited.

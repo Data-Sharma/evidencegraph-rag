@@ -11,6 +11,8 @@ published release.
   identity to include encoder configuration.
 - Added Streamlit document management and explicit handling for API failures.
 - Added question annotation guidance and schema validation.
+- Declared the current FastAPI TestClient transport as a development
+  dependency so a clean development install can run the API tests.
 - Added local validation reports; no benchmark labels or historical result
   files were changed.
 
