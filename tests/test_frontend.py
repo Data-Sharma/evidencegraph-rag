@@ -25,17 +25,22 @@ def _response(ok: bool = True, text: str = "", data=None) -> Mock:
 
 
 @pytest.mark.parametrize(
-    ("state", "expected_heading"),
+    ("assessment", "expected_heading"),
     [
-        ("sufficient", "Sufficient"),
+        ("supported", "Supported"),
         ("insufficient", "Insufficient"),
-        ("partial", "Partial"),
-        ("conflicting", "Conflicting"),
+        ("unassessed", "Unassessed"),
+        ("contradictory", "Contradictory"),
     ],
 )
-def test_question_answer_states_and_citations_render(state: str, expected_heading: str):
+def test_question_answer_states_and_citations_render(assessment: str, expected_heading: str):
     payload = {
-        "state": state,
+        "state": "unassessed",
+        "answerability_assessment": assessment,
+        "abstained": assessment != "supported",
+        "evidence_available": True,
+        "evidence_text": "Retrieved evidence excerpt.",
+        "factual_verification": "not_performed",
         "text": "Retrieved evidence excerpt.",
         "citations": [{"passage_id": "p1", "document": "facts.md", "excerpt": "Evidence."}],
         "diagnostics": {"evidence_coverage": 0.5},
@@ -50,10 +55,11 @@ def test_question_answer_states_and_citations_render(state: str, expected_headin
         app.button[0].click().run()
 
     assert not app.exception
-    assert app.subheader[0].value == expected_heading
+    assert app.subheader[0].value == f"Answerability: {expected_heading}"
     assert app.text[0].value == "Retrieved evidence excerpt."
-    assert '"passage_id": "p1"' in app.json[0].value
-    assert '"nodes": [{"id": "p1"}]' in app.json[1].value
+    rendered_json = [element.value for element in app.json]
+    assert any('"passage_id": "p1"' in value for value in rendered_json)
+    assert any('"nodes": [{"id": "p1"}]' in value for value in rendered_json)
 
 
 def test_api_timeout_is_shown_without_streamlit_exception():

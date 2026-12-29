@@ -10,11 +10,13 @@ during API startup or ordinary retrieval.
 
 ## Important limitations
 
-- The response generator quotes retrieved excerpts; it does not verify
-  entailment or factual correctness.
-- Nonempty retrieval is generally `unassessed`; current abstention behavior
-  misses all seven labeled-unanswerable examples in the existing application
-  evaluation sets.
+- A deterministic offline answerability heuristic checks question-specific
+  lexical requirements and can abstain while preserving retrieved evidence.
+  It does not verify entailment or factual correctness; every emitted claim
+  remains explicitly unverified.
+- The current heuristic has not been validated on an independent test set.
+  Existing development and held-out examples are small synthetic datasets and
+  must not be used to claim generalization.
 - The evaluation sets are small and synthetic. They do not establish
   statistical significance or general model superiority.
 - The API is unauthenticated and single-user. Do not expose it to untrusted

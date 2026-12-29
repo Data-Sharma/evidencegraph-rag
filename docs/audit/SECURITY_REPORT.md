@@ -8,8 +8,11 @@
 - Questions are bounded by Pydantic. Invalid providers/models fail at startup.
 - Retrieved document text is untrusted input; the offline formatter quotes
   excerpts and does not execute or trust embedded instructions.
-- No entailment verifier exists. Responses use an unassessed evidence state
-  and do not claim verification.
+- A deterministic offline answerability heuristic now checks lexical
+  requirements, numeric details, selected entity slots, and simple
+  yes/no-polarity conflicts. It does not establish entailment or factual
+  correctness; emitted claims remain unverified and
+  `factual_verification=not_performed`.
 - Delete removes document/passages, graphs that reference those passages, and
   matching cache rows found under the configured data directory.
 - Bandit scanned project source: no unsuppressed findings after the two B101

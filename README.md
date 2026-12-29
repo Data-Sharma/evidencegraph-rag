@@ -36,7 +36,7 @@ curl.exe -F "file=@examples\sample_documents\operations.md" http://127.0.0.1:800
 curl.exe -H "Content-Type: application/json" -d '{"question":"What is the EvidenceGraph retention period?"}' http://127.0.0.1:8000/ask
 ```
 
-Responses include an evidence state, passage identifiers, document metadata, graph nodes/edges, retrieval plan, round count, and lexical-coverage diagnostics. The current offline system cannot verify entailment: retrieved excerpts are marked `unassessed`, and generated claims are never marked verified. When no usable evidence is retrieved, it abstains. Do not treat lexical overlap or coverage as factual support.
+Responses keep evidence availability separate from answerability. The evidence state still describes retrieval assessment; `answerability_assessment` describes conservative offline requirement checks, and `abstained` reports the response decision. Retrieved passages, citations, and graph data remain available when the system abstains. Any extracted answer is marked unverified: the verifier is deterministic lexical logic, not an entailment or factual-verification model.
 
 ## Development
 
@@ -57,7 +57,7 @@ For a reproducible local request walkthrough, see [docs/DEMO.md](docs/DEMO.md).
 
 - The default retrieval backend is dependency-free and deterministic. `sentence-transformers` is an optional dependency used only by the explicit embedding-index and semantic-evaluation workflows; it is not invoked during API startup or ordinary retrieval.
 - The default `sentence-transformers/all-MiniLM-L6-v2` configuration pins revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`. Semantic evaluation can be run with `python -m evidencegraph.evaluation --semantic --documents evaluation\heldout\documents --questions evaluation\heldout\questions.jsonl --cache data\embeddings-heldout.db --output data\results\semantic-run.json`. It uses the real configured model and may download it if it is not cached.
-- The small synthetic evaluation sets are research fixtures, not a basis for a general superiority claim. A separate service-path answerability report is available with `python -m evidencegraph.answerability_evaluation --documents evaluation\heldout\documents --questions evaluation\heldout\questions.jsonl --output data\results\answerability-heldout.json`. It measures answer-versus-abstain decisions and citation proxies, not factual correctness; `unassessed` responses are non-abstaining but are not verified answers.
+- The answerability policy and its limitations are documented in [docs/ANSWERABILITY.md](docs/ANSWERABILITY.md). A service-path report is available with `python -m evidencegraph.answerability_evaluation --documents evaluation\heldout\documents --questions evaluation\heldout\questions.jsonl --output data\results\answerability-heldout-new.json`. Use a new output path; the report measures answer-versus-abstain behavior and citation proxies, not factual correctness.
 - The mock generator quotes selected passages and does not claim that lexical overlap proves truth.
 - PDF parsing, hosted model calls, cross-encoder reranking, and a production access-control layer are not enabled in this baseline.
 - Research claims and evaluation definitions are recorded in [docs/RESEARCH.md](docs/RESEARCH.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and [docs/EVALUATION.md](docs/EVALUATION.md).

@@ -133,7 +133,7 @@ def test_retrieval_ties_are_stable_and_invalid_methods_fail():
         Retriever(passages).search("alpha", methods=["learned"])
 
 
-def test_assessment_is_unassessed_and_generation_never_claims_verified():
+def test_generation_separates_supported_answer_from_evidence_assessment():
     passage = Passage("p1", "d1", "one.md", "The retention period is thirty days.", 0, "v1")
     result = RetrievalResult(passage, 1.0, "bm25", 1)
     state, _coverage = assess_evidence("What is the retention period?", [result])
@@ -142,9 +142,12 @@ def test_assessment_is_unassessed_and_generation_never_claims_verified():
 
     answer = answer_question("What is the retention period?", [result], state, graph, 1.0)
     assert answer.state.value == "unassessed"
+    assert answer.answerability_assessment.value == "supported"
+    assert answer.abstained is False
+    assert answer.evidence_available is True
+    assert answer.definitive_answer == "The retention period is thirty days."
     assert answer.claims[0]["verified"] is False
-    assert answer.claims[0]["verification_status"] == "unassessed"
-    assert "not verified" in answer.text
+    assert answer.claims[0]["verification_status"] == "not_performed"
 
 
 @pytest.mark.parametrize(
@@ -167,8 +170,10 @@ def test_generation_applies_explicit_answerability_policy(state: str, abstains: 
 
     answer = answer_question("Question?", [result], state, graph, 0.5)
 
-    assert answer.state.abstains is abstains
-    assert ("cannot answer reliably" in answer.text) is abstains
+    assert answer.abstained is True
+    assert answer.answerability_assessment.value == "insufficient"
+    assert answer.evidence_available is True
+    assert "insufficient support" in answer.text or "requirements" in answer.text
     assert all(claim["verified"] is False for claim in answer.claims)
 
 

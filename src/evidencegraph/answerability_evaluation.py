@@ -24,7 +24,14 @@ def _outcome(answer: Answer, question: EvaluationQuestion) -> dict[str, Any]:
         "question_type": question.question_type,
         "answerable": question.answerable,
         "state": answer.state.value,
-        "abstained": answer.state.abstains,
+        "answerability_assessment": answer.answerability_assessment.value,
+        "abstained": answer.abstained,
+        "evidence_available": answer.evidence_available,
+        "answer_generation": answer.answer_generation.value,
+        "factual_verification": answer.factual_verification.value,
+        "supporting_passage_ids": answer.diagnostics["answerability"]["supporting_passage_ids"],
+        "missing_facts": answer.diagnostics["answerability"]["missing_facts"],
+        "answerability_reason": answer.diagnostics["answerability"]["reason"],
         "relevant_passage_ids": sorted(question.relevant_passage_ids),
         "citation_ids": [citation["passage_id"] for citation in answer.citations],
         "verified_claim_count": sum(bool(claim.get("verified")) for claim in answer.claims),
@@ -51,6 +58,8 @@ def summarize_answerability(
     total_citations = 0
     valid_citations = 0
     total_relevant = 0
+    evidence_available_count = 0
+    definitive_answer_count = 0
     for outcome in outcomes:
         answerable = outcome["answerable"]
         abstained = outcome["abstained"]
@@ -63,6 +72,10 @@ def summarize_answerability(
         else:
             counts["false_negative_abstention"] += 1
         citations = outcome["citation_ids"]
+        evidence_available_count += int(outcome["evidence_available"])
+        definitive_answer_count += int(
+            outcome["answer_generation"] != "not_generated" and not abstained
+        )
         relevant = set(outcome["relevant_passage_ids"])
         total_citations += len(citations)
         valid_citations += sum(citation_id in corpus_passage_ids for citation_id in citations)
@@ -84,6 +97,8 @@ def summarize_answerability(
         "false_abstention_rate": _safe_ratio(fp, answerable_count),
         "missed_abstention_rate": _safe_ratio(fn, unanswerable_count),
         "answer_coverage": _safe_ratio(tn + fn, question_count),
+        "definitive_answer_coverage": _safe_ratio(definitive_answer_count, question_count),
+        "evidence_retrieval_coverage": _safe_ratio(evidence_available_count, question_count),
         "citation_precision_against_relevance_labels": _safe_ratio(cited_relevant, total_citations),
         "citation_recall_against_relevance_labels": _safe_ratio(cited_relevant, total_relevant),
         "citation_validity": _safe_ratio(valid_citations, total_citations),
@@ -116,6 +131,8 @@ def summarize_answerability(
             "false_abstention_rate": answerable_count,
             "missed_abstention_rate": unanswerable_count,
             "answer_coverage": question_count,
+            "definitive_answer_coverage": question_count,
+            "evidence_retrieval_coverage": question_count,
             "citation_precision_against_relevance_labels": total_citations,
             "citation_recall_against_relevance_labels": total_relevant,
             "citation_validity": total_citations,
@@ -134,6 +151,8 @@ def summarize_answerability(
             "false_abstention_rate": "FP / answerable questions.",
             "missed_abstention_rate": "FN / unanswerable questions.",
             "answer_coverage": "Non-abstaining responses / all questions.",
+            "definitive_answer_coverage": "Responses with an extracted definitive answer / all questions.",
+            "evidence_retrieval_coverage": "Questions with at least one retrieved passage / all questions.",
             "citation_precision_against_relevance_labels": "Cited labeled-relevant passage IDs / all emitted citation IDs.",
             "citation_recall_against_relevance_labels": "Cited labeled-relevant passage IDs / all labeled-relevant passage IDs.",
             "citation_validity": "Citation IDs present in the evaluation corpus / all emitted citation IDs.",
@@ -145,6 +164,9 @@ def summarize_answerability(
         },
         "partial_response_count": state_counts.get(EvidenceState.PARTIAL.value, 0),
         "unassessed_nonabstaining_count": state_counts.get(EvidenceState.UNASSESSED.value, 0),
+        "answerability_state_counts": dict(
+            Counter(outcome["answerability_assessment"] for outcome in outcomes)
+        ),
         "ambiguous_question_count": sum(
             "ambiguous" in outcome["question_type"].casefold() for outcome in outcomes
         ),
@@ -238,11 +260,10 @@ def evaluate_application_answerability(
             "document_manifest": document_manifest,
         },
         "configuration": {"top_k": top_k, "max_rounds": max_rounds},
-        "method": "EvidenceGraphService.ask (current application lexical route)",
+        "method": "EvidenceGraphService.ask (lexical retrieval + offline answerability verifier)",
         "policy": {
-            "abstaining_states": ["conflicting", "insufficient", "unavailable"],
-            "non_abstaining_states": ["partial", "sufficient", "unassessed"],
-            "warning": "Non-abstaining is a response decision, not evidence that the response is factually correct.",
+            "answerability_states": ["supported", "insufficient", "contradictory", "unassessed"],
+            "warning": "The deterministic lexical verifier is not an entailment model; factual verification remains not performed.",
         },
         **metrics,
     }

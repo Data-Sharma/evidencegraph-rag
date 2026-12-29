@@ -15,14 +15,14 @@
 
 ## Correctness and research
 
-5. **No factual verification component.** Evidence stays `unassessed`; no
-   claim should be presented as independently verified.
-6. **Observed abstention behavior is poor.** The service-path evaluator now
-   covers all 7 labeled-unanswerable examples across the three existing sets.
-   All 7 returned `unassessed` non-abstaining responses (zero true-positive
-   abstentions); answerability accuracy is therefore only the proportion of
-   answerable questions in these small sets, not evidence of factual
-   correctness.
+5. **No factual verification component.** A deterministic offline heuristic
+   now separates answerability and abstention from evidence state. It is not
+   an entailment verifier; emitted claims remain `not_performed` for factual
+   verification and are never marked verified.
+6. **Answerability validation is provisional.** The new heuristic needs a
+   separately authored development/validation protocol and a fresh,
+   independently reviewed test set. Existing small synthetic datasets are
+   descriptive only and must not be used to tune or claim generalization.
 7. **Evaluation remains small and synthetic.** The hard-negative set has 19
    questions. The label audit and diagnostic classifications do not represent
    independent human agreement; do not tune against or overinterpret these
@@ -54,3 +54,7 @@
     accepts text and does not call Pillow ImageMath, but this remains a
     release dependency finding until upstream publishes a fix and the extra
     is re-audited.
+14. **Rights inventory is incomplete.** The repository has no license or
+    content-level source/author manifest. Project ownership, corpus provenance,
+    dependency license coverage, and the model-card license still require
+    maintainer verification; see `docs/audit/SOURCE_RIGHTS_INVENTORY.md`.

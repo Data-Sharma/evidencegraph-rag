@@ -22,12 +22,17 @@ def outcome(
     relevant: list[str] | None = None,
     question_type: str = "unspecified",
 ) -> dict:
+    abstained = state.abstains
     return {
         "question_id": question_id,
         "question_type": question_type,
         "answerable": answerable,
         "state": state.value,
-        "abstained": state.abstains,
+        "answerability_assessment": "insufficient" if abstained else "supported",
+        "abstained": abstained,
+        "evidence_available": bool(citations),
+        "answer_generation": "not_generated" if abstained else "extractive",
+        "factual_verification": "not_performed",
         "relevant_passage_ids": relevant or [],
         "citation_ids": citations or [],
         "verified_claim_count": 0,
@@ -67,6 +72,8 @@ def test_confusion_matrix_metrics_and_citation_denominators():
     assert metrics["metrics"]["false_abstention_rate"] == pytest.approx(0.5)
     assert metrics["metrics"]["missed_abstention_rate"] == pytest.approx(0.5)
     assert metrics["metrics"]["answer_coverage"] == pytest.approx(0.5)
+    assert metrics["metrics"]["definitive_answer_coverage"] == pytest.approx(0.5)
+    assert metrics["metrics"]["evidence_retrieval_coverage"] == pytest.approx(0.75)
     assert metrics["metrics"]["citation_precision_against_relevance_labels"] == pytest.approx(0.5)
     assert metrics["metrics"]["citation_recall_against_relevance_labels"] == 1.0
     assert metrics["metrics"]["citation_validity"] == pytest.approx(0.75)
@@ -146,23 +153,27 @@ def test_service_evaluation_covers_answerable_and_absent_answer_questions(tmp_pa
 
     result = evaluate_application_answerability(documents, questions_path)
 
-    assert result["method"] == "EvidenceGraphService.ask (current application lexical route)"
+    assert result["method"] == (
+        "EvidenceGraphService.ask (lexical retrieval + offline answerability verifier)"
+    )
     assert result["question_count"] == 3
     assert result["answerable_question_count"] == 1
     assert result["unanswerable_question_count"] == 2
     assert result["confusion_matrix_abstention_positive"] == {
-        "true_positive_abstention": 1,
+        "true_positive_abstention": 2,
         "false_positive_abstention": 0,
         "true_negative_abstention": 1,
-        "false_negative_abstention": 1,
+        "false_negative_abstention": 0,
     }
-    assert result["metrics"]["missed_abstention_rate"] == 0.5
+    assert result["metrics"]["missed_abstention_rate"] == 0.0
     assert result["ambiguous_question_count"] == 1
     assert result["by_question_type"]["hard_negative"]["question_count"] == 1
     assert result["unavailable_metric_reasons"]["unsupported_answer_rate"]
     assert result["per_question"][1]["state"] == EvidenceState.UNAVAILABLE.value
     assert result["per_question"][2]["state"] == EvidenceState.UNASSESSED.value
-    assert result["per_question"][2]["abstained"] is False
+    assert result["per_question"][2]["abstained"] is True
+    assert result["metrics"]["evidence_retrieval_coverage"] == pytest.approx(2 / 3)
+    assert result["metrics"]["definitive_answer_coverage"] == pytest.approx(1 / 3)
 
 
 def test_evaluator_rejects_invalid_limits_and_empty_document_sets(tmp_path: Path):

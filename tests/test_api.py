@@ -21,8 +21,41 @@ def test_api_end_to_end(tmp_path: Path):
     assert answer.status_code == 200
     payload = answer.json()
     assert payload["citations"][0]["document"] == "facts.md"
+    assert payload["state"] == "unassessed"
+    assert payload["answerability_assessment"] == "supported"
+    assert payload["abstained"] is False
+    assert payload["definitive_answer"]
+    assert payload["factual_verification"] == "not_performed"
     assert payload["graph"]["nodes"]
     assert client.get(f"/graphs/{payload['question_id']}").status_code == 200
+
+
+def test_api_abstention_keeps_related_evidence_visible(tmp_path: Path):
+    client = TestClient(create_app(Settings(data_dir=tmp_path)))
+    client.post(
+        "/documents",
+        files={
+            "file": (
+                "facts.md",
+                b"The project uses SQLite for local persistence.",
+                "text/markdown",
+            )
+        },
+    )
+
+    response = client.post(
+        "/ask", json={"question": "What was the 2024 launch date of the SQLite project?"}
+    )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["evidence_available"] is True
+    assert payload["abstained"] is True
+    assert payload["answerability_assessment"] == "insufficient"
+    assert payload["definitive_answer"] is None
+    assert payload["citations"]
+    assert payload["evidence_text"]
+    assert payload["graph"]["nodes"]
 
 
 def test_api_rejects_empty_or_unsupported_upload(tmp_path: Path):

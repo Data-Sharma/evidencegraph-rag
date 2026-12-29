@@ -60,9 +60,19 @@ if st.button("Ask") and question.strip():
         response = requests.post(f"{API_URL}/ask", json={"question": question}, timeout=30)
         if response.ok:
             payload = response.json()
-            st.subheader(payload["state"].title())
+            st.subheader(
+                f"Answerability: {payload['answerability_assessment'].replace('_', ' ').title()}"
+            )
+            st.caption(
+                f"Evidence state: {payload['state']} | "
+                f"Factual verification: {payload['factual_verification']}"
+            )
             st.text(payload["text"])
-            st.json({"diagnostics": payload["diagnostics"], "citations": payload["citations"]})
+            if payload["evidence_available"]:
+                with st.expander("Retrieved evidence and citations", expanded=True):
+                    st.text(payload["evidence_text"])
+                    st.json(payload["citations"])
+            st.json({"diagnostics": payload["diagnostics"]})
             with st.expander("Evidence graph"):
                 st.json(payload["graph"])
         else:

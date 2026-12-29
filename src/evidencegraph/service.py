@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import uuid
 
+from .answerability import OfflineAnswerabilityVerifier
 from .generation import answer_question
 from .graph import build_graph
 from .models import Answer, RetrievalResult
@@ -11,10 +12,17 @@ from .storage import Store
 
 
 class EvidenceGraphService:
-    def __init__(self, store: Store, top_k: int = 6, max_rounds: int = 2):
+    def __init__(
+        self,
+        store: Store,
+        top_k: int = 6,
+        max_rounds: int = 2,
+        answerability_verifier: OfflineAnswerabilityVerifier | None = None,
+    ):
         self.store = store
         self.top_k = top_k
         self.max_rounds = max_rounds
+        self.answerability_verifier = answerability_verifier or OfflineAnswerabilityVerifier()
 
     def ask(self, question: str) -> tuple[str, Answer]:
         if not question.strip():
@@ -49,8 +57,16 @@ class EvidenceGraphService:
                 merged = {result.passage.id: result for result in results}
                 rounds += 1
             state, evidence_coverage = assess_evidence(question, results)
+        answerability = self.answerability_verifier.assess(question, results)
         graph = build_graph(question, results, state)
-        answer = answer_question(question, results, state, graph, evidence_coverage)
+        answer = answer_question(
+            question,
+            results,
+            state,
+            graph,
+            evidence_coverage,
+            answerability,
+        )
         question_id = str(uuid.uuid4())
         self.store.save_graph(
             question_id,
