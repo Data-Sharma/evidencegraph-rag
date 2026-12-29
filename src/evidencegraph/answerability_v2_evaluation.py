@@ -110,6 +110,11 @@ def _manifest_path(root: Path, relative_path: str) -> Path:
     return root.joinpath(*parts).resolve()
 
 
+def _source_sha256(path: Path) -> str:
+    source = path.read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    return hashlib.sha256(source).hexdigest()
+
+
 def _read_jsonl(path: Path) -> list[dict[str, Any]]:
     records: list[dict[str, Any]] = []
     for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
@@ -144,7 +149,7 @@ def validate_pilot(
             raise ValueError(f"source document path escapes dataset root: {item['path']}")
         documents[document_id] = item
         if item["split"] in splits:
-            actual_hash = hashlib.sha256(source_path.read_bytes()).hexdigest()
+            actual_hash = _source_sha256(source_path)
             if actual_hash != item["sha256"]:
                 raise ValueError(f"source hash mismatch for {document_id}")
             resolved_paths[document_id] = source_path

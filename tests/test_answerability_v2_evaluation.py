@@ -101,6 +101,20 @@ def test_source_manifest_detects_document_changes(tmp_path: Path):
         validate_pilot(copied_root)
 
 
+def test_source_manifest_hash_is_independent_of_line_endings(tmp_path: Path):
+    copied_root = tmp_path / "pilot"
+    shutil.copytree(ROOT, copied_root)
+    source = copied_root / "documents" / "development" / "storage.md"
+    source_text = source.read_text(encoding="utf-8")
+    source_text = source_text.replace("\r\n", "\n").replace("\r", "\n").replace("\n", "\r\n")
+    source.write_bytes(source_text.encode("utf-8"))
+    assert b"\r\n" in source.read_bytes()
+
+    summary = validate_pilot(copied_root)
+
+    assert summary["question_count"] == 30
+
+
 def test_semantic_calibration_requires_validation_split():
     class ConstantModel:
         def get_embedding_dimension(self) -> int:

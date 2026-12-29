@@ -20,6 +20,8 @@ Documents are split-specific synthetic scenarios. They were drafted for this
 pilot, not copied from external corpora. This is provenance information, not a
 rights assignment: project authorship, ownership, and redistribution terms
 remain for maintainer confirmation. See `SOURCE_MANIFEST.json`.
+Source hashes normalize CRLF and CR line endings to LF before hashing so the
+same text has the same integrity value on Windows and Unix checkouts.
 
 ## Intended use
 

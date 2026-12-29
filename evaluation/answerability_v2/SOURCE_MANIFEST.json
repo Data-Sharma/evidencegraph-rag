@@ -1,13 +1,14 @@
 {
   "manifest_version": 1,
   "dataset": "answerability_v2",
+  "hash_normalization": "SHA-256 over UTF-8 source bytes after CRLF and CR line endings are normalized to LF.",
   "provenance_note": "Synthetic source text was drafted for this pilot; no external source was intentionally used. This does not establish project ownership or redistribution rights.",
   "documents": [
     {
       "document_id": "dev-storage",
       "split": "development",
       "path": "documents\\development\\storage.md",
-      "sha256": "e873bd4a85a9031b83b33d4d37ce0e77db193fe2baa04a92b2cb2abdf0c4a6d8",
+      "sha256": "6e84821ef1d718d6867f7f404699bdf37c35f3f6b6df9cc227b0f986742e813e",
       "source_provenance": "Synthetic text drafted for this pilot; no external source intentionally used.",
       "source_owner_status": "Maintainer authorship and ownership confirmation pending.",
       "license_status": "No license assigned; maintainer review required."
@@ -16,7 +17,7 @@
       "document_id": "dev-network",
       "split": "development",
       "path": "documents\\development\\network.md",
-      "sha256": "f819d25cea56acc2305d554afb8ed189f6bd513213265820a6c75eda2da57d3b",
+      "sha256": "c6481419cfa0cbbeeb978b9f691fe7a7d7476ed74e923d1a814a33d7e6178c74",
       "source_provenance": "Synthetic text drafted for this pilot; no external source intentionally used.",
       "source_owner_status": "Maintainer authorship and ownership confirmation pending.",
       "license_status": "No license assigned; maintainer review required."
@@ -25,7 +26,7 @@
       "document_id": "dev-security",
       "split": "development",
       "path": "documents\\development\\security.md",
-      "sha256": "cb5ba40bc017c062dc99ebed208dff76e565db1d8045f35d50a1d8ca4557024c",
+      "sha256": "502b174f65e229839f127099d18b378cd4ed30594b89c01e7bb361e71ffb7b69",
       "source_provenance": "Synthetic text drafted for this pilot; no external source intentionally used.",
       "source_owner_status": "Maintainer authorship and ownership confirmation pending.",
       "license_status": "No license assigned; maintainer review required."
@@ -34,7 +35,7 @@
       "document_id": "dev-security-archive",
       "split": "development",
       "path": "documents\\development\\security_archive.md",
-      "sha256": "4a3bf664ea746418717878034d08fd07674432ce570b0cc078b6f30fa1941ee3",
+      "sha256": "533cd826e4566eae6a0c74aedb70bd75ed21210f6c28acbdb871d32ec95cf66b",
       "source_provenance": "Synthetic text drafted for this pilot; no external source intentionally used.",
       "source_owner_status": "Maintainer authorship and ownership confirmation pending.",
       "license_status": "No license assigned; maintainer review required."
@@ -43,7 +44,7 @@
       "document_id": "val-storage",
       "split": "validation",
       "path": "documents\\validation\\storage.md",
-      "sha256": "09d3fede4aac58531bc7afcb4771fa33e5670d096ba6c0d62106f83cbeb455f8",
+      "sha256": "5c679a2c8dd9eb81f9c00260eabe304bcef21c1a4db2c96dcd75e92a11e3c2ce",
       "source_provenance": "Synthetic text drafted for this pilot; no external source intentionally used.",
       "source_owner_status": "Maintainer authorship and ownership confirmation pending.",
       "license_status": "No license assigned; maintainer review required."
@@ -52,7 +53,7 @@
       "document_id": "val-workers",
       "split": "validation",
       "path": "documents\\validation\\workers.md",
-      "sha256": "6078956b1753213bbed8b3dabb0d3fa66622f6534149334952b63875291c5239",
+      "sha256": "20d531896494dc3aa56c0113cd917f415796b2b38cc4dbaaf98c7300c82a44a2",
       "source_provenance": "Synthetic text drafted for this pilot; no external source intentionally used.",
       "source_owner_status": "Maintainer authorship and ownership confirmation pending.",
       "license_status": "No license assigned; maintainer review required."
@@ -61,7 +62,7 @@
       "document_id": "val-workers-conflict",
       "split": "validation",
       "path": "documents\\validation\\workers_conflict.md",
-      "sha256": "e9d0073c97363e61a3a08cacca2f03eae96d00f58f4dec0832736b91a92fad89",
+      "sha256": "29a396eae7d46b4ecd462ce072c933a8222f09f8147de608470eb9ec5f38673e",
       "source_provenance": "Synthetic text drafted for this pilot; no external source intentionally used.",
       "source_owner_status": "Maintainer authorship and ownership confirmation pending.",
       "license_status": "No license assigned; maintainer review required."
@@ -70,7 +71,7 @@
       "document_id": "val-security",
       "split": "validation",
       "path": "documents\\validation\\security.md",
-      "sha256": "b8f2d2a44657afe24b8dce09608beb1dbab9f7d532737e3acc794982c9752729",
+      "sha256": "a420bad318d74eec0e47210c2593232ded9d268e6a27d3c6dd269c6349d5b0db",
       "source_provenance": "Synthetic text drafted for this pilot; no external source intentionally used.",
       "source_owner_status": "Maintainer authorship and ownership confirmation pending.",
       "license_status": "No license assigned; maintainer review required."
@@ -79,7 +80,7 @@
       "document_id": "test-operations",
       "split": "test",
       "path": "documents\\test\\operations.md",
-      "sha256": "68db663da911c9f32a300792dffbee4c14577da4011539c9528bd22a06eb861b",
+      "sha256": "2b7363757f1405bcae45240693980e42cb1938cfec8f293c89c96dc2f9d8fab0",
       "source_provenance": "Synthetic text drafted for this pilot; no external source intentionally used.",
       "source_owner_status": "Maintainer authorship and ownership confirmation pending.",
       "license_status": "No license assigned; maintainer review required."
@@ -88,7 +89,7 @@
       "document_id": "test-retention",
       "split": "test",
       "path": "documents\\test\\retention.md",
-      "sha256": "abfcc3a1623df8e7b9d58e17dab7a3c1f433b3d1a82262c995d6ffc72b607b36",
+      "sha256": "12771b80f811afb755e1797e522fd9fe367d60f641b628b1ff1f20a993753715",
       "source_provenance": "Synthetic text drafted for this pilot; no external source intentionally used.",
       "source_owner_status": "Maintainer authorship and ownership confirmation pending.",
       "license_status": "No license assigned; maintainer review required."
@@ -97,7 +98,7 @@
       "document_id": "test-cache",
       "split": "test",
       "path": "documents\\test\\cache.md",
-      "sha256": "814bcf115ea676948218bd80634f95324c39ec84588e8851d680b91b45ae4456",
+      "sha256": "feed9ad91ed7ed5368b7bb4ba1c300752ce9afb2a86ef22bb646de89c7737ff1",
       "source_provenance": "Synthetic text drafted for this pilot; no external source intentionally used.",
       "source_owner_status": "Maintainer authorship and ownership confirmation pending.",
       "license_status": "No license assigned; maintainer review required."
@@ -106,7 +107,7 @@
       "document_id": "test-access",
       "split": "test",
       "path": "documents\\test\\access.md",
-      "sha256": "cd8f9bc5c015d6ea92f0b5f00232af25dd63ebfb8fc0712785644d2eb06520fd",
+      "sha256": "6f3196c553b3f63ae5c8104b8c2fd5486c1ce79c4d00a5554faae31a51fd443a",
       "source_provenance": "Synthetic text drafted for this pilot; no external source intentionally used.",
       "source_owner_status": "Maintainer authorship and ownership confirmation pending.",
       "license_status": "No license assigned; maintainer review required."
@@ -115,7 +116,7 @@
       "document_id": "test-access-legacy",
       "split": "test",
       "path": "documents\\test\\access_legacy.md",
-      "sha256": "4239dc384f262d073b00d64040ebaf1b38c0f6730f4124763dc393cbe6667eb8",
+      "sha256": "3bf9351a91d1e8821bac16df94bcd4f326b92d3a95659088f7438623239e3799",
       "source_provenance": "Synthetic text drafted for this pilot; no external source intentionally used.",
       "source_owner_status": "Maintainer authorship and ownership confirmation pending.",
       "license_status": "No license assigned; maintainer review required."
