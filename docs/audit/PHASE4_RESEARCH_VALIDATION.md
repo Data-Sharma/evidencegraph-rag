@@ -62,7 +62,9 @@ there are no independent answer-correctness annotations.
 ## Validation
 
 - Full suite with branch coverage: **106 passed**; total statement coverage
-  **87%**. The new verifier module reports 94% statement coverage.
+  **89.1%**, branch coverage **78.0%**, and combined coverage **86.7%**. The
+  new verifier module reports 96.3% statement, 90.0% branch, and 94.4%
+  combined coverage.
 - Focused answerability, service, and API tests: **34 passed**.
 - Focused Streamlit AppTest tests: **7 passed**.
 - Ruff lint and format checks: passed.
