@@ -186,8 +186,15 @@ out LF bytes. Windows core and both UI matrix jobs passed. Both security jobs
 failed only on the already documented Pillow 13.0.0 / CVE-2026-137940 audit
 finding. The manifest now defines newline-normalized SHA-256 and validation
 normalizes CRLF/CR to LF; a focused regression exercises CRLF input on all
-platforms. The follow-up commit's remote checks are pending until that commit
-is pushed and its workflows finish.
+platforms. On follow-up commit
+`d4a2d5691d788f3e6d2b2462ad35e1e235099088`, all core matrix jobs passed:
+Ubuntu Python 3.10/3.13 and Windows Python 3.10/3.13. Both UI jobs (Python
+3.10/3.13) also passed. The push run and PR run both failed only in the
+security job on Pillow 13.0.0 / CVE-2026-137940; no test, UI, or other security
+finding failed.
+
+- [Push CI run](https://github.com/Data-Sharma/evidencegraph-rag/actions/runs/52603116041)
+- [PR CI run](https://github.com/Data-Sharma/evidencegraph-rag/actions/runs/52603125396)
 
 ## Conclusion
 

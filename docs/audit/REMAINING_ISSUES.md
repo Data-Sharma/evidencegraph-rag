@@ -7,12 +7,11 @@
    scanning, and deployment hardening do not exist. Keep this local-only.
 2. **License decision pending.** Do not add a license without maintainer
    authorization. The project is not ready for a public release on this basis.
-3. **Phase 5 remote CI follow-up pending.** The first Phase 5 commit exposed a
-   Windows-CRLF/Linux-LF source hash mismatch in both Ubuntu core jobs. The
-   manifest and validator now normalize line endings and include a regression
-   test; the follow-up commit's full remote matrix must pass before this item
-   can be closed. Security jobs continue to fail only on Pillow 13.0.0 /
-   CVE-2026-137940.
+3. **Security CI remains blocked by Pillow.** On commit `d4a2d569`, both
+   remote runs passed all Ubuntu/Windows core and Python 3.10/3.13 UI jobs.
+   Both security jobs fail only on Pillow 13.0.0 / CVE-2026-137940. The earlier
+   Linux source-hash failure was fixed by normalizing line endings before
+   hashing; source integrity now validates across CRLF/LF checkouts.
 4. **History scan has bounded scope.** Gitleaks 8.30.1 scanned all available
    Git refs with redaction and found no findings. Ignored local files and
    external copies were not certified.
@@ -52,10 +51,11 @@
     statement, 77.51% branch, and 86.30% combined coverage. The project has no
     configured minimum; `embedding_index.py` and `semantic_error_analysis.py`
     remain below earlier critical-module goals.
-12. **Cross-platform Phase 5 matrix pending.** Local validation used Windows/
-    Python 3.13.7. The first remote Linux core matrix failed on source
-    line-ending hashes; the cross-platform normalization fix is awaiting its
-    own remote run.
+12. **Cross-platform Phase 5 matrix passed.** Local validation used Windows/
+    Python 3.13.7; the follow-up remote run passed core tests on Ubuntu and
+    Windows with Python 3.10 and 3.13, plus both UI jobs. See
+    `docs/audit/PHASE5_RESEARCH_VALIDATION.md`; the separate Pillow security
+    finding remains open.
 13. **Optional UI dependency advisory.** The installed Streamlit UI extra
     brings affected Pillow 13.0.0. The official advisory still lists no patched
     version, and PyPI currently lists 13.0.0 as latest. Application source
